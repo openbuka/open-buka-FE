@@ -1,0 +1,27 @@
+import { notFound } from "next/navigation";
+import { businesses } from "@/data/catalog";
+import { BusinessProfile } from "@/components/businesses/business-profile";
+import { pageMetadata } from "@/lib/metadata";
+export const generateStaticParams = () =>
+  businesses.map((b) => ({ slug: b.slug }));
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const b = businesses.find((b) => b.slug === slug);
+  return b
+    ? pageMetadata(b.name, b.description, `/business/${b.slug}`)
+    : { title: "Kitchen not found" };
+}
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const business = businesses.find((b) => b.slug === slug);
+  if (!business) notFound();
+  return <BusinessProfile business={business} />;
+}

@@ -1,69 +1,224 @@
-import Image from "next/image";
-
+import Link from "next/link";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BadgeCheck,
+  Compass,
+  MoveUpRight,
+} from "lucide-react";
+import { stories } from "@/data/catalog";
+import { Photo, SectionHeading } from "@/components/ui/common";
+import { CityCollection } from "@/components/businesses/city-collection";
+import { CategoryGrid } from "@/components/discovery/category-grid";
+import { SearchBar } from "@/components/discovery/search-bar";
+import { SurpriseMe } from "@/components/discovery/surprise-me";
+import { StoryCard } from "@/components/stories/story-card";
+import { pageMetadata } from "@/lib/metadata";
+export const metadata = pageMetadata(
+  "There’s always something good to discover",
+  "Discover food, chefs and food businesses worth knowing. Find your next favourite with OpenBuka.",
+  "/",
+);
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+    <>
+      <section className="hero">
+        <div className="container hero-grid">
+          <div className="hero-copy">
+            <h1>
+              Find your next
+              <br />
+              <span>favourite.</span>
+            </h1>
+            <p className="hero-description">
+              Restaurants, home kitchens and neighbourhood favourites. Good food
+              is closer than you think.
+            </p>
+            <Link className="button hero-cta" href="/discover">
+              Explore food <ArrowRight size={20} />
+            </Link>
+          </div>
+          <div className="hero-visual">
+            <Photo
+              name="jollof"
+              alt="An inviting plate of Nigerian jollof rice, ready to share"
+              className="hero-photo"
+              priority
+              sizes="(max-width: 760px) 100vw, 50vw"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <div className="photo-caption">
+              <div>
+                <h3>Mama T’s Kitchen</h3>
+                <p>Wuse 2, Abuja</p>
+              </div>
+              <Link
+                href="/business/mama-ts-kitchen"
+                aria-label="Discover Mama T’s Kitchen"
+              >
+                <ArrowUpRight size={25} />
+              </Link>
+            </div>
+          </div>
+          <div className="hero-search-shelf">
+            <SearchBar hero />
+          </div>
         </div>
-      </main>
-    </div>
+      </section>
+      <section className="section container">
+        <SectionHeading
+          title="What sounds good?"
+          href="/food"
+          link="All cravings"
+        />
+        <CategoryGrid />
+      </section>
+      <section className="section container trending-section">
+        <SectionHeading
+          title="Worth a visit."
+          href="/discover?trending=true"
+          link="Browse places"
+        />
+        <CityCollection />
+      </section>
+      <section className="picks-section">
+        <div className="container">
+          <SectionHeading
+            title="The OpenBuka edit."
+            description="Two kitchens to make a little time for."
+            href="/picks"
+            link="All OpenBuka Picks"
+          />
+          <div className="picks-grid">
+            <Link className="pick-feature" href="/business/the-suya-yard">
+              <Photo
+                name="grills"
+                alt="Richly seasoned meat, grilled and served for sharing"
+                sizes="(max-width: 760px) 100vw, 65vw"
+              />
+              <div className="pick-feature-copy">
+                <h3>
+                  An evening at
+                  <br />
+                  The Suya Yard.
+                </h3>
+                <div>
+                  <p>Grills · Garki, Abuja</p>
+                  <span className="round-link">
+                    <ArrowUpRight size={25} />
+                  </span>
+                </div>
+              </div>
+            </Link>
+            <div className="pick-side">
+              <Photo
+                name="healthy"
+                alt="A vibrant garden bowl of fresh vegetables"
+              />
+              <div className="pick-side-copy">
+                <h3>The Green Bowl</h3>
+                <p>
+                  Seasonal vegetables, fresh grains and house dressings. A
+                  lighter lunch in Jabi.
+                </p>
+                <Link href="/business/the-green-bowl" className="text-link">
+                  Explore the menu
+                  <ArrowUpRight size={17} />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section className="section container">
+        <SectionHeading
+          title="A local tip."
+          description="A few smaller kitchens you might have walked past."
+          href="/hidden-gems"
+          link="Find hidden gems"
+        />
+        <CityCollection hidden />
+      </section>
+      <section className="section container surprise-section">
+        <SurpriseMe />
+      </section>
+      <section className="people-section container">
+        <div className="people-photo">
+          <Photo
+            name="chef"
+            alt="A street cook in a green apron preparing food on an outdoor griddle"
+            sizes="(max-width: 760px) 100vw, 50vw"
+          />
+        </div>
+        <div className="people-copy">
+          <h2>
+            Meet the people
+            <br />
+            behind your plate.
+          </h2>
+          <p>
+            Get to know the cooks, bakers and food business owners making our
+            neighbourhoods taste like home.
+          </p>
+          <Link href="/chefs" className="text-link">
+            Meet the cooks
+            <ArrowUpRight size={19} />
+          </Link>
+        </div>
+      </section>
+      <section className="section container">
+        <SectionHeading
+          title="Stories worth tasting."
+          href="/stories"
+          link="All stories"
+        />
+        <div className="stories-grid">
+          {stories.map((s) => (
+            <StoryCard key={s.slug} story={s} />
+          ))}
+        </div>
+      </section>
+      <section className="business-banner">
+        <div className="container business-banner-grid">
+          <div>
+            <h2>
+              Make room for
+              <br />
+              new regulars.
+            </h2>
+            <p>
+              Bring your kitchen to OpenBuka. Help more people find your food,
+              get to know your story and come back for more.
+            </p>
+            <div className="button-row">
+              <Link href="/business/join" className="button">
+                Join OpenBuka
+                <ArrowUpRight size={18} />
+              </Link>
+              <Link href="/business" className="text-link">
+                See how it works
+                <ArrowRight size={17} />
+              </Link>
+            </div>
+          </div>
+          <div className="business-benefits">
+            <div>
+              <Compass />
+              <h3>Get discovered.</h3>
+              <p>Meet people already looking for their next favourite.</p>
+            </div>
+            <div>
+              <BadgeCheck />
+              <h3>Make it your own.</h3>
+              <p>Give your food a home and your story a place to grow.</p>
+            </div>
+            <div>
+              <MoveUpRight />
+              <h3>Grow from here.</h3>
+              <p>Turn a first taste into a lasting customer relationship.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }
