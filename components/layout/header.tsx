@@ -89,7 +89,11 @@ export function Header() {
               onClick={() => setCartOpen(true)}
             >
               <ShoppingBag size={19} />
-              {count > 0 && <span className="count">{count}</span>}
+              {count > 0 && (
+                <span className="count" aria-hidden="true">
+                  {count > 99 ? "99+" : count}
+                </span>
+              )}
             </Button>
             <Link href="/sign-in" className="sign-in-link">
               Sign in
