@@ -1,4 +1,9 @@
 "use client";
+import { Button } from "@/components/ui/button";
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
 import Link from "next/link";
 import { Suspense, useState } from "react";
 import { ActiveLink } from "./active-link";
@@ -49,14 +54,14 @@ export function Header() {
             <label className="location-control">
               <MapPin size={16} />
               <span className="sr-only">Your city</span>
-              <select
+              <NativeSelect
                 aria-label="Your city"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
               >
-                <option>Abuja</option>
-                <option>Lagos</option>
-              </select>
+                <NativeSelectOption>Abuja</NativeSelectOption>
+                <NativeSelectOption>Lagos</NativeSelectOption>
+              </NativeSelect>
             </label>
             <Link
               href="/discover#search"
@@ -72,14 +77,15 @@ export function Header() {
             >
               <Heart size={19} />
             </Link>
-            <button
+            <Button
+              variant="plain"
               className="icon-button cart-button"
               aria-label={`Open bag, ${count} items`}
               onClick={() => setCartOpen(true)}
             >
               <ShoppingBag size={19} />
               {count > 0 && <span className="count">{count}</span>}
-            </button>
+            </Button>
             <Link href="/sign-in" className="sign-in-link">
               Sign in
             </Link>
@@ -87,13 +93,14 @@ export function Header() {
               For businesses
               <ArrowUpRight size={15} />
             </Link>
-            <button
+            <Button
+              variant="plain"
               className="icon-button mobile-menu-button"
               aria-label="Open menu"
               onClick={() => setMenu(true)}
             >
               <Menu size={22} />
-            </button>
+            </Button>
           </div>
         </div>
       </header>
@@ -105,19 +112,20 @@ export function Header() {
       >
         <label className="field mobile-city">
           Your city
-          <select
+          <NativeSelect
             value={city}
             onChange={(event) => setCity(event.target.value)}
           >
-            <option>Abuja</option>
-            <option>Lagos</option>
-          </select>
+            <NativeSelectOption>Abuja</NativeSelectOption>
+            <NativeSelectOption>Lagos</NativeSelectOption>
+          </NativeSelect>
         </label>
         <nav className="mobile-nav" aria-label="Mobile navigation">
           {[
             ...links,
             ["Saved places", "/saved"],
             ["Surprise me", "/surprise-me"],
+            ["Get the app", "/#get-the-app"],
             ["For businesses", "/business"],
             ["About OpenBuka", "/about"],
             ["Help centre", "/help"],

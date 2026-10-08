@@ -24,7 +24,6 @@ export default function Page() {
       <section className="business-landing-hero">
         <div className="container business-landing-grid">
           <div>
-            <p className="eyebrow">FOR THE PEOPLE FEEDING OUR CITIES</p>
             <h1>
               Your food deserves
               <br />

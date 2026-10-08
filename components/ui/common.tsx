@@ -42,7 +42,7 @@ export function SectionHeading({
   link?: string;
 }) {
   return (
-    <div className="section-heading">
+    <div className="section-heading" data-reveal>
       <div>
         <h2>{title}</h2>
         {description && <p>{description}</p>}
@@ -74,7 +74,8 @@ export function PageHeading({
     </div>
   );
 }
-export function Rating({ value, count }: { value: number; count?: number }) {
+export function Rating({ value, count }: { value?: number; count?: number }) {
+  if (value === undefined) return null;
   return (
     <span className="rating">
       <Star size={14} fill="currentColor" />

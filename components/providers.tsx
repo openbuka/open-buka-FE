@@ -10,6 +10,7 @@ import {
 } from "react";
 import { businesses, foods } from "@/data/catalog";
 import type { CartItem } from "@/types";
+import { canAddToBag } from "@/lib/ordering";
 type State = {
   saved: string[];
   cart: CartItem[];
@@ -180,7 +181,10 @@ export function Providers({ children }: { children: ReactNode }) {
         setQuantity,
         addItem: (id) => {
           const food = foods.find((f) => f.id === id);
-          if (!food || !businesses.find((b) => b.id === food.businessId)?.open)
+          if (
+            !food ||
+            !canAddToBag(businesses.find((b) => b.id === food.businessId))
+          )
             return;
           dispatch({ type: "add", id });
           setMessage("Good choice. Added to your bag.");

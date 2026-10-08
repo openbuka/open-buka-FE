@@ -75,8 +75,8 @@ export default function Page() {
     <div className="container page-content">
       <PageHeading
         eyebrow="A LITTLE HELP GOES A LONG WAY"
-        title="Let’s find your answer."
-        description="A few useful things to know before your next discovery."
+        title="How can we help?"
+        description="Find answers about searching, saved places and using OpenBuka."
       />
       <div className="prose">
         {groups.map((g) => (
@@ -91,7 +91,7 @@ export default function Page() {
           </section>
         ))}
         <Link href="/contact" className="button">
-          Still curious? Get in touch
+          Contact us
         </Link>
       </div>
     </div>

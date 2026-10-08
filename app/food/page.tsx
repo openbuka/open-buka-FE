@@ -1,20 +1,17 @@
-import { CategoryGrid } from "@/components/discovery/category-grid";
-import { PageHeading } from "@/components/ui/common";
+import { DiscoveryPage } from "@/components/discovery/discovery-page";
 import { pageMetadata } from "@/lib/metadata";
 export const metadata = pageMetadata(
-  "Follow your craving",
-  "Browse Nigerian food, grills, fresh bowls, pastries and more.",
+  "Food for every craving",
+  "Browse dishes from local kitchens by regional cuisine, category and city.",
   "/food",
 );
 export default function Page() {
   return (
-    <div className="container page-content">
-      <PageHeading
-        eyebrow="THERE’S SOMETHING FOR EVERY APPETITE"
-        title="What are you in the mood for?"
-        description="A familiar favourite or a little adventure. Pick a craving and let’s find something good."
-      />
-      <CategoryGrid all />
-    </div>
+    <DiscoveryPage
+      title="What are you in the mood for?"
+      description="Browse dishes by regional cuisine, kitchen or city."
+      eyebrow="FOLLOW YOUR CRAVING"
+      mode="food"
+    />
   );
 }

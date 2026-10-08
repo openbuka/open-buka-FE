@@ -1,4 +1,5 @@
 "use client";
+import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/common";
 export default function ErrorPage({ reset }: { reset: () => void }) {
   return (
@@ -8,9 +9,9 @@ export default function ErrorPage({ reset }: { reset: () => void }) {
         title="Something went wrong. Let’s try that again."
         description="Your next good discovery is still out there."
       >
-        <button className="button" onClick={reset}>
+        <Button variant="plain" className="button" onClick={reset}>
           Try again
-        </button>
+        </Button>
       </EmptyState>
     </div>
   );

@@ -18,6 +18,11 @@ export function DiscoveryPage({
       className={`container page-content ${mode === "picks" || mode === "hidden" ? `collection-page collection-${mode}` : ""}`}
     >
       <PageHeading title={title} description={description} eyebrow={eyebrow} />
+      {mode === "food" && (
+        <p className="page-note">
+          Demo kitchen prices, offers and ratings are illustrative.
+        </p>
+      )}
       <Suspense fallback={<DiscoveryLoading />}>
         <Discovery mode={mode} />
       </Suspense>

@@ -13,10 +13,14 @@ export function CategoryGrid({ all = false }: { all?: boolean }) {
         categories[9],
       ];
   return (
-    <div className={`category-grid ${all ? "all-categories" : ""}`}>
+    <div
+      className={`category-grid ${all ? "all-categories" : ""}`}
+      data-reveal-group
+    >
       {list.map((c) => (
         <Link
           className="category-card"
+          data-reveal
           href={`/discover?category=${encodeURIComponent(c.name)}`}
           key={c.name}
         >

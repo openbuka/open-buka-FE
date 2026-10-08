@@ -11,12 +11,12 @@ export default function Page() {
     <div className="container form-page">
       <PageHeading
         eyebrow="THERE’S ALWAYS SOMETHING GOOD"
-        title="Make yourself at home."
-        description="Save your discoveries, build your next meal and get to know the people behind the food."
+        title="Welcome to OpenBuka."
+        description="Save your favourite kitchens and explore food in your neighbourhood."
       />
       <div className="form-card">
-        <h2>Welcome to the first taste.</h2>
-        <p>Good discoveries don’t need to wait.</p>
+        <h2>Explore as a guest.</h2>
+        <p>Your saved places stay in this browser.</p>
         <SignInForm />
       </div>
     </div>

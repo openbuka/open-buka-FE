@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ArrowUpRight, Heart } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Logo } from "./header";
+import { SocialLinks } from "./social-links";
 const groups = [
   {
     title: "Discover",
@@ -11,6 +12,7 @@ const groups = [
       ["Chefs", "/chefs"],
       ["Hidden gems", "/hidden-gems"],
       ["OpenBuka Picks", "/picks"],
+      ["Get the app", "/#get-the-app"],
     ],
   },
   {
@@ -52,10 +54,9 @@ export function Footer() {
           <div className="footer-brand">
             <Logo />
             <p>Find food and people worth knowing.</p>
-            <span className="footer-made">
-              Made in Nigeria.
-              <Heart size={13} />
-            </span>
+            <div className="footer-social">
+              <SocialLinks />
+            </div>
           </div>
           {groups.map((group) => (
             <div className="footer-group" key={group.title}>
@@ -69,15 +70,7 @@ export function Footer() {
           ))}
         </div>
         <div className="footer-bottom">
-          <p>© 2026 OpenBuka.</p>
-          <p className="demo-note">
-            Preview experience · businesses, prices and stories are
-            illustrative.
-          </p>
-          <Link href="/contact#social" className="text-link">
-            Let’s stay connected
-            <ArrowUpRight size={14} />
-          </Link>
+          <p>© 2026 OpenBuka. All rights reserved.</p>
         </div>
       </div>
     </footer>

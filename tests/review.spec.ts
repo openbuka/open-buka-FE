@@ -30,7 +30,7 @@ const routes = [
 ];
 const widths = [320, 375, 390, 414, 768, 1024, 1280, 1440, 1920];
 for (const width of widths) {
-  test(`all 36 routes fit at ${width}px without clipped headings or controls`, async ({
+  test(`all ${routes.length} routes fit at ${width}px without clipped headings or controls`, async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -97,7 +97,7 @@ test("search tolerates punctuation, preserves filters and sorting through reload
   await page.getByRole("dialog").getByLabel("Open now").check();
   await page
     .getByRole("dialog")
-    .getByRole("button", { name: "Show 1 places" })
+    .getByRole("button", { name: "Show 1 place", exact: true })
     .click();
   await page
     .getByRole("combobox", { name: "Sort results" })
@@ -245,5 +245,20 @@ test("drawers fit every width, keep close controls visible and pass accessibilit
     await page.getByRole("button", { name: "Open bag, 0 items" }).click();
     expect(await dialog.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
     await page.keyboard.press("Escape");
+    if (width <= 1180) {
+      await page.getByRole("button", { name: "Open menu" }).click();
+      const navigation = page.getByRole("navigation", {
+        name: "Mobile navigation",
+      });
+      for (const name of ["Saved places", "Sign in", "For businesses"]) {
+        await expect(
+          navigation.getByRole("link", { name, exact: true }),
+        ).toBeVisible();
+      }
+      expect(await dialog.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(
+        0,
+      );
+      await page.keyboard.press("Escape");
+    }
   }
 });

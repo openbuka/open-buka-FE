@@ -10,9 +10,12 @@ import { stories } from "@/data/catalog";
 import { Photo, SectionHeading } from "@/components/ui/common";
 import { CityCollection } from "@/components/businesses/city-collection";
 import { CategoryGrid } from "@/components/discovery/category-grid";
-import { SearchBar } from "@/components/discovery/search-bar";
+import { HeroActions, HeroSearch } from "@/components/discovery/hero-search";
+import { KitchenSlider } from "@/components/discovery/kitchen-slider";
 import { SurpriseMe } from "@/components/discovery/surprise-me";
 import { StoryCard } from "@/components/stories/story-card";
+import { AppDownloads } from "@/components/marketing/app-downloads";
+import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import { pageMetadata } from "@/lib/metadata";
 export const metadata = pageMetadata(
   "There’s always something good to discover",
@@ -21,7 +24,7 @@ export const metadata = pageMetadata(
 );
 export default function Home() {
   return (
-    <>
+    <ScrollReveal>
       <section className="hero">
         <div className="container hero-grid">
           <div className="hero-copy">
@@ -34,35 +37,15 @@ export default function Home() {
               Restaurants, home kitchens and neighbourhood favourites. Good food
               is closer than you think.
             </p>
-            <Link className="button hero-cta" href="/discover">
-              Explore food <ArrowRight size={20} />
-            </Link>
+            <HeroActions />
           </div>
-          <div className="hero-visual">
-            <Photo
-              name="jollof"
-              alt="An inviting plate of Nigerian jollof rice, ready to share"
-              className="hero-photo"
-              priority
-              sizes="(max-width: 760px) 100vw, 50vw"
-            />
-            <div className="photo-caption">
-              <div>
-                <h3>Mama T’s Kitchen</h3>
-                <p>Wuse 2, Abuja</p>
-              </div>
-              <Link
-                href="/business/mama-ts-kitchen"
-                aria-label="Discover Mama T’s Kitchen"
-              >
-                <ArrowUpRight size={25} />
-              </Link>
-            </div>
-          </div>
-          <div className="hero-search-shelf">
-            <SearchBar hero />
-          </div>
+          <KitchenSlider />
         </div>
+        <section className="hero-search-shelf" aria-label="Find food near you">
+          <div className="container">
+            <HeroSearch />
+          </div>
+        </section>
       </section>
       <section className="section container">
         <SectionHeading
@@ -88,8 +71,12 @@ export default function Home() {
             href="/picks"
             link="All OpenBuka Picks"
           />
-          <div className="picks-grid">
-            <Link className="pick-feature" href="/business/the-suya-yard">
+          <div className="picks-grid" data-reveal-group>
+            <Link
+              className="pick-feature"
+              href="/business/the-suya-yard"
+              data-reveal
+            >
               <Photo
                 name="grills"
                 alt="Richly seasoned meat, grilled and served for sharing"
@@ -109,7 +96,7 @@ export default function Home() {
                 </div>
               </div>
             </Link>
-            <div className="pick-side">
+            <div className="pick-side" data-reveal>
               <Photo
                 name="healthy"
                 alt="A vibrant garden bowl of fresh vegetables"
@@ -131,54 +118,36 @@ export default function Home() {
       </section>
       <section className="section container">
         <SectionHeading
-          title="A local tip."
+          title="Neighbourhood finds."
           description="A few smaller kitchens you might have walked past."
           href="/hidden-gems"
           link="Find hidden gems"
         />
         <CityCollection hidden />
       </section>
-      <section className="section container surprise-section">
+      <section className="section container surprise-section" data-reveal>
         <SurpriseMe />
-      </section>
-      <section className="people-section container">
-        <div className="people-photo">
-          <Photo
-            name="chef"
-            alt="A street cook in a green apron preparing food on an outdoor griddle"
-            sizes="(max-width: 760px) 100vw, 50vw"
-          />
-        </div>
-        <div className="people-copy">
-          <h2>
-            Meet the people
-            <br />
-            behind your plate.
-          </h2>
-          <p>
-            Get to know the cooks, bakers and food business owners making our
-            neighbourhoods taste like home.
-          </p>
-          <Link href="/chefs" className="text-link">
-            Meet the cooks
-            <ArrowUpRight size={19} />
-          </Link>
-        </div>
       </section>
       <section className="section container">
         <SectionHeading
-          title="Stories worth tasting."
+          title="From our neighbourhoods."
+          description="Food traditions, familiar faces and places worth knowing."
           href="/stories"
           link="All stories"
         />
-        <div className="stories-grid">
-          {stories.map((s) => (
-            <StoryCard key={s.slug} story={s} />
+        <div className="stories-grid stories-editorial" data-reveal-group>
+          {stories.map((s, index) => (
+            <StoryCard
+              key={s.slug}
+              story={s}
+              variant={index === 0 ? "featured" : "compact"}
+            />
           ))}
         </div>
       </section>
+      <AppDownloads />
       <section className="business-banner">
-        <div className="container business-banner-grid">
+        <div className="container business-banner-grid" data-reveal>
           <div>
             <h2>
               Make room for
@@ -219,6 +188,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-    </>
+    </ScrollReveal>
   );
 }

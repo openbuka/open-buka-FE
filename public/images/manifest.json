@@ -66,5 +66,40 @@
     "file": "hibiscus.jpg",
     "source": "https://www.pexels.com/photo/refreshing-hibiscus-drink-with-lime-garnish-36630822/",
     "license": "https://www.pexels.com/license/"
+  },
+  {
+    "file": "ravins-interior.jpg",
+    "source": "https://restaurantguru.com/Ravins-Place-Abuja",
+    "download": "https://img05.restaurantguru.com/r047-interior-Ravins-Place.jpg",
+    "credit": "Ravins Place photo gallery via Restaurant Guru",
+    "usage": "Local preview inclusion requested by the user. Original image rights and attribution retained."
+  },
+  {
+    "file": "ravins-rice.jpg",
+    "source": "https://restaurantguru.com/Ravins-Place-Abuja",
+    "download": "https://img05.restaurantguru.com/re2d-food-Ravins-Place.jpg",
+    "credit": "Ravins Place photo gallery via Restaurant Guru",
+    "usage": "Local preview inclusion requested by the user. Original image rights and attribution retained."
+  },
+  {
+    "file": "ravins-tea.jpg",
+    "source": "https://restaurantguru.com/Ravins-Place-Abuja",
+    "download": "https://img05.restaurantguru.com/r793-beverage-Ravins-Place.jpg",
+    "credit": "Ravins Place photo gallery via Restaurant Guru",
+    "usage": "Local preview inclusion requested by the user. Original image rights and attribution retained."
+  },
+  {
+    "file": "ravins-biryani.jpg",
+    "source": "https://restaurantguru.com/Ravins-Place-Abuja",
+    "download": "https://img05.restaurantguru.com/r931-dishes-Ravins-Place.jpg",
+    "credit": "Ravins Place photo gallery via Restaurant Guru",
+    "usage": "Public restaurant imagery requested by the user. Original image rights and attribution retained."
+  },
+  {
+    "file": "ravins-flatbread.jpg",
+    "source": "https://restaurantguru.com/Ravins-Place-Abuja",
+    "download": "https://img05.restaurantguru.com/r749-dishes-Ravins-Place-2026-04.jpg",
+    "credit": "Ravins Place photo gallery via Restaurant Guru",
+    "usage": "Public restaurant imagery requested by the user. Original image rights and attribution retained."
   }
 ]

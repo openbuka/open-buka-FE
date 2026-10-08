@@ -1,15 +1,15 @@
 import { DiscoveryPage } from "@/components/discovery/discovery-page";
 import { pageMetadata } from "@/lib/metadata";
 export const metadata = pageMetadata(
-  "Discover your next favourite.",
-  "Food, places and people worth knowing. Start with a craving and see where it takes you.",
+  "Find good food nearby.",
+  "Browse restaurants and home kitchens in your city. Search by dish, place or neighbourhood.",
   "/discover",
 );
 export default function Page() {
   return (
     <DiscoveryPage
-      title="Discover your next favourite."
-      description="Food, places and people worth knowing. Start with a craving and see where it takes you."
+      title="Find good food nearby."
+      description="Browse restaurants and home kitchens in your city. Search by dish, place or neighbourhood."
       eyebrow="GO WHERE YOUR APPETITE TAKES YOU"
       mode="all"
     />

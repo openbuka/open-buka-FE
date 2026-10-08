@@ -1,6 +1,9 @@
-import type { Business, Food, Story } from "@/types";
+import { foodRegions } from "./regions";
+import { ravinsFoods } from "./ravins-menu";
+import { foodHighlights } from "./food-highlights";
+import type { Business, DiscoveryFood, Food, Story } from "@/types";
 
-// All businesses, prices, reviews, profiles and editorial stories are demonstration data.
+// Unless a source-backed listing is attached, businesses and their metrics are demo data.
 // Replace this module with your API repository when the service is connected.
 export const locations = ["Abuja", "Lagos"] as const;
 export const categories = [
@@ -17,8 +20,40 @@ export const categories = [
   { name: "Breakfast", image: "breakfast", note: "Start deliciously" },
   { name: "Small Chops", image: "pastries", note: "Small bites, big joy" },
   { name: "Catering", image: "chicken", note: "Bring everyone together" },
+  {
+    name: "Rice",
+    image: "ravins-biryani",
+    note: "Biryani, rice plates and more",
+  },
+  { name: "Soups", image: "egusi", note: "Something warming" },
 ];
 export const businesses: Business[] = [
+  {
+    id: "ravins-place",
+    slug: "ravins-place",
+    name: "Ravins Place",
+    type: "restaurant",
+    demoOrdering: { pickup: true, delivery: false },
+    description:
+      "Rice dishes, biryani and tea at a neighbourhood restaurant in Wuye, Abuja.",
+    location: "Wuye",
+    city: "Abuja",
+    image: "ravins-interior",
+    verified: false,
+    pick: true,
+    categories: ["Rice", "Drinks", "Mains"],
+    listing: {
+      address:
+        "101, The Fusion Plaza, Adolphus Wabara Street, off Olusegun Obasanjo Way, Wuye, Abuja",
+      phone: "+2348036069624",
+      source: "https://restaurantguru.com/Ravins-Place-Abuja",
+      photos: [
+        { image: "ravins-interior", caption: "Inside Ravins Place" },
+        { image: "ravins-rice", caption: "Rice, chicken and plantain" },
+        { image: "ravins-tea", caption: "Tea at the table" },
+      ],
+    },
+  },
   {
     id: "mama-t",
     slug: "mama-ts-kitchen",
@@ -161,6 +196,7 @@ export const businesses: Business[] = [
     distance: 1.9,
     categories: ["Home Cooking", "Catering", "Grills"],
     chef: "Aisha Yusuf",
+    regions: ["northern"],
   },
   {
     id: "zobo",
@@ -484,19 +520,22 @@ const menu: Record<
     ],
   ],
 };
-export const foods: Food[] = Object.entries(menu).flatMap(
-  ([businessId, items]) =>
-    items.map(([name, description, price, image, category, moods], index) => ({
-      id: `${businessId}-${index}`,
-      businessId,
-      name,
-      description,
-      price,
-      image,
-      category,
-      moods,
-    })),
+const demoFoods: Food[] = Object.entries(menu).flatMap(([businessId, items]) =>
+  items.map(([name, description, price, image, category, moods], index) => ({
+    id: `${businessId}-${index}`,
+    businessId,
+    name,
+    description,
+    price,
+    image,
+    category,
+    moods,
+    regions: foodRegions[`${businessId}-${index}`] || [],
+    ...foodHighlights[`${businessId}-${index}`],
+  })),
 );
+export const foods: Food[] = [...ravinsFoods, ...demoFoods];
+export const discoveryFoods: DiscoveryFood[] = foods;
 export const startingPrice = (business: Business) =>
   Math.min(
     ...foods.filter((f) => f.businessId === business.id).map((f) => f.price),
@@ -530,7 +569,7 @@ export const stories: Story[] = [
     title: "A love letter to the Sunday jollof.",
     excerpt:
       "The familiar pot, the smoky bottom, the people around the table. Some things never get old.",
-    category: "FOOD & CULTURE",
+    category: "Food & culture",
     minutes: 4,
     image: "jollof",
     businessSlug: "mama-ts-kitchen",
@@ -546,7 +585,7 @@ export const stories: Story[] = [
     title: "The best things are just off the main road.",
     excerpt:
       "A neighbourhood buka. A handwritten menu. A very good reason to take a different turn.",
-    category: "HIDDEN GEMS",
+    category: "Hidden gems",
     minutes: 3,
     image: "egusi",
     businessSlug: "iya-abekes-buka",
@@ -562,7 +601,7 @@ export const stories: Story[] = [
     title: "A city, cooked over fire.",
     excerpt:
       "Meet the hands and the patient heat behind a really good evening grill.",
-    category: "PEOPLE & PLACES",
+    category: "People & places",
     minutes: 5,
     image: "chef",
     businessSlug: "the-suya-yard",

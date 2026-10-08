@@ -20,7 +20,7 @@ test("search, categories, combined filters and useful empty state", async ({
     page.getByRole("heading", { name: "We couldn’t find that yet." }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Clear search and filters" }).click();
-  await expect(page.locator(".business-card:visible")).toHaveCount(8);
+  await expect(page.locator(".business-card:visible")).toHaveCount(9);
   await page.getByRole("button", { name: "Filters", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await dialog

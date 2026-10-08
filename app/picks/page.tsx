@@ -2,14 +2,14 @@ import { DiscoveryPage } from "@/components/discovery/discovery-page";
 import { pageMetadata } from "@/lib/metadata";
 export const metadata = pageMetadata(
   "The OpenBuka edit.",
-  "Food worth leaving home for. A considered collection of places with a little something special.",
+  "A closer look at some of our favourite local kitchens.",
   "/picks",
 );
 export default function Page() {
   return (
     <DiscoveryPage
       title="The OpenBuka edit."
-      description="Food worth leaving home for. A considered collection of places with a little something special."
+      description="A closer look at some of our favourite local kitchens."
       eyebrow="HANDPICKED, WITH APPETITE"
       mode="picks"
     />

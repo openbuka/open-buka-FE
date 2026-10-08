@@ -19,8 +19,9 @@ export default function Page() {
         <p>
           Business names, menus, prices, ratings, reviews, verification badges,
           availability and distances demonstrate the product. They are not
-          listings or claims about real businesses. Photography is illustrative
-          and is credited separately.
+          claims about real businesses. Sourced directory profiles, such as
+          Ravins Place, are identified by their linked sources and do not offer
+          checkout. Photography is credited separately.
         </p>
         <h2>No live orders or accounts</h2>
         <p>

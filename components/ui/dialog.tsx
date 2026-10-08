@@ -1,6 +1,14 @@
 "use client";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
+import {
+  Sheet,
+  SheetContent,
+  SheetTitle,
+  SheetClose,
+} from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
+
 export function Dialog({
   open,
   onClose,
@@ -14,50 +22,45 @@ export function Dialog({
   children: ReactNode;
   drawer?: boolean;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const pointerStartedOutside = useRef(false);
-  const id = useId();
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    if (open) {
-      if (!dialog.open) dialog.showModal();
-      const previous = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-      return () => {
-        dialog.close();
-        document.body.style.overflow = previous;
-      };
-    }
-    dialog.close();
-  }, [open]);
+  const previousFocus = useRef<HTMLElement | null>(null);
   return (
-    <dialog
-      ref={ref}
-      className={`dialog ${drawer ? "drawer" : ""}`}
-      aria-labelledby={id}
-      onCancel={onClose}
-      onPointerDown={(e) => {
-        pointerStartedOutside.current = e.target === e.currentTarget;
-      }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget && pointerStartedOutside.current)
-          onClose();
+    <Sheet
+      open={open}
+      onOpenChange={(value) => {
+        if (!value) onClose();
       }}
     >
-      <div className="dialog-inner">
-        <div className="dialog-heading">
-          <h2 id={id}>{title}</h2>
-          <button
-            className="icon-button"
-            aria-label="Close dialog"
-            onClick={onClose}
-          >
-            <X size={22} />
-          </button>
+      <SheetContent
+        className={drawer ? "dialog drawer" : "dialog"}
+        showCloseButton={false}
+        aria-describedby={undefined}
+        onOpenAutoFocus={() => {
+          previousFocus.current =
+            document.activeElement instanceof HTMLElement
+              ? document.activeElement
+              : null;
+        }}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          previousFocus.current?.focus();
+        }}
+      >
+        <div className="dialog-inner">
+          <div className="dialog-heading">
+            <SheetTitle>{title}</SheetTitle>
+            <SheetClose asChild>
+              <Button
+                variant="plain"
+                className="icon-button"
+                aria-label="Close dialog"
+              >
+                <X size={22} />
+              </Button>
+            </SheetClose>
+          </div>
+          {children}
         </div>
-        {children}
-      </div>
-    </dialog>
+      </SheetContent>
+    </Sheet>
   );
 }

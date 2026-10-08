@@ -1,10 +1,26 @@
 "use client";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowUpRight, CheckCircle2, Download } from "lucide-react";
+import { FormProvider, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useApp } from "@/components/providers";
-function download(data: Record<string, FormDataEntryValue>, filename: string) {
+import { Button } from "@/components/ui/button";
+import { FormControl, FormCheckbox } from "./form-control";
+import {
+  businessTypes,
+  contactTopics,
+  joinSchema,
+  kitchenFields,
+  contactSchema,
+  guestSchema,
+  type JoinValues,
+  type ContactValues,
+  type GuestValues,
+} from "@/lib/form-schemas";
+
+function download(data: object, filename: string) {
   const url = URL.createObjectURL(
     new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
   );
@@ -13,6 +29,9 @@ function download(data: Record<string, FormDataEntryValue>, filename: string) {
   a.download = filename;
   a.click();
   URL.revokeObjectURL(url);
+}
+function focusHeading(node: HTMLHeadingElement | null) {
+  node?.focus();
 }
 export function JoinForm() {
   const params = useSearchParams();
@@ -28,25 +47,43 @@ export function JoinForm() {
   };
   return <JoinFields initialType={types[params.get("type") || ""] || ""} />;
 }
-function focusHeading(node: HTMLHeadingElement | null) {
-  node?.focus();
-}
 function JoinFields({ initialType }: { initialType: string }) {
-  const formRef = useRef<HTMLFormElement>(null);
-  const [draft, setDraft] = useState<Record<string, FormDataEntryValue> | null>(
-    null,
-  );
   const [step, setStep] = useState(1);
-  const [lastDraft, setLastDraft] = useState<
-    Record<string, FormDataEntryValue>
-  >({});
+  const [draft, setDraft] = useState<JoinValues | null>(null);
+  const form = useForm<JoinValues>({
+    resolver: zodResolver(joinSchema),
+    mode: "onSubmit",
+    defaultValues: {
+      businessName: "",
+      businessType: initialType,
+      city: "Abuja",
+      neighbourhood: "",
+      description: "",
+      ownerName: "",
+      email: "",
+      phone: "",
+      acknowledgement: false,
+    },
+  });
+  const submit = form.handleSubmit(
+    (values) => {
+      form.reset(values);
+      setDraft(values);
+    },
+    (errors) => {
+      const first = kitchenFields.find((name) => errors[name]);
+      if (first) {
+        setStep(1);
+        requestAnimationFrame(() => form.setFocus(first));
+      }
+    },
+  );
   if (draft)
     return (
       <div className="form-success">
         <CheckCircle2 size={46} />
-        <p className="eyebrow">YOUR NEXT CHAPTER STARTS HERE</p>
         <h2 tabIndex={-1} ref={focusHeading}>
-          A good start for {String(draft.businessName)}.
+          A good start for {draft.businessName}.
         </h2>
         <p>
           Your application preview is ready. Download a copy to keep it. This
@@ -54,340 +91,290 @@ function JoinFields({ initialType }: { initialType: string }) {
           account.
         </p>
         <div className="button-row">
-          <button
-            className="button"
+          <Button
             onClick={() =>
               download(draft, "openbuka-business-application.json")
             }
           >
             <Download size={17} />
             Download application
-          </button>
-          <button
-            className="text-link"
+          </Button>
+          <Button
+            variant="link"
             onClick={() => {
               setDraft(null);
               setStep(1);
+              requestAnimationFrame(() => form.setFocus("businessName"));
             }}
           >
             Edit application
-          </button>
+          </Button>
         </div>
       </div>
     );
   return (
-    <form
-      ref={formRef}
-      className="stack-form"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (step === 1) {
-          setStep(2);
-          requestAnimationFrame(() =>
-            formRef.current
-              ?.querySelector<HTMLInputElement>('[name="ownerName"]')
-              ?.focus(),
-          );
-          return;
-        }
-        const values = Object.fromEntries(
-          new FormData(e.currentTarget).entries(),
-        );
-        setDraft(values);
-        setLastDraft(values);
-      }}
-    >
-      <p className="eyebrow">
-        STEP {step} OF 2 · {step === 1 ? "YOUR KITCHEN" : "A LITTLE ABOUT YOU"}
-      </p>
-      <div hidden={step !== 1}>
-        <div className="stack-form">
-          <label>
-            Business name
-            <input
+    <FormProvider {...form}>
+      <form
+        className="stack-form"
+        noValidate
+        onSubmit={async (event) => {
+          event.preventDefault();
+          if (step === 1) {
+            if (await form.trigger([...kitchenFields], { shouldFocus: true })) {
+              setStep(2);
+              requestAnimationFrame(() => form.setFocus("ownerName"));
+            } else {
+              const first = kitchenFields.find(
+                (name) => form.getFieldState(name).invalid,
+              );
+              if (first) requestAnimationFrame(() => form.setFocus(first));
+            }
+          } else await submit(event);
+        }}
+      >
+        <p className="eyebrow">
+          STEP {step} OF 2 ·{" "}
+          {step === 1 ? "YOUR KITCHEN" : "A LITTLE ABOUT YOU"}
+        </p>
+        <div hidden={step !== 1}>
+          <div className="stack-form">
+            <FormControl
               name="businessName"
-              defaultValue={String(lastDraft.businessName || "")}
+              label="Business name"
               placeholder="The name people will remember"
-              required={step === 1}
               autoComplete="organization"
+              maxLength={100}
             />
-          </label>
-          <div className="form-row">
-            <label>
-              What kind of business?
-              <select
+            <div className="form-row">
+              <FormControl
+                kind="select"
                 name="businessType"
-                required={step === 1}
-                defaultValue={String(lastDraft.businessType || initialType)}
-              >
-                <option value="" disabled>
-                  Select a type
-                </option>
-                {[
-                  "Restaurant",
-                  "Buka",
-                  "Home kitchen",
-                  "Chef",
-                  "Bakery",
-                  "Caterer",
-                  "Food truck",
-                  "Drinks",
-                ].map((x) => (
-                  <option key={x}>{x}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              City
-              <select
+                label="What kind of business?"
+                placeholder="Select a type"
+                options={businessTypes}
+              />
+              <FormControl
+                kind="select"
                 name="city"
-                defaultValue={String(lastDraft.city || "Abuja")}
-                required={step === 1}
-              >
-                <option>Abuja</option>
-                <option>Lagos</option>
-                <option>Another Nigerian city</option>
-              </select>
-            </label>
-          </div>
-          <label>
-            Neighbourhood
-            <input
-              required={step === 1}
+                label="City"
+                options={["Abuja", "Lagos", "Another Nigerian city"]}
+              />
+            </div>
+            <FormControl
               name="neighbourhood"
-              defaultValue={String(lastDraft.neighbourhood || "")}
+              label="Neighbourhood"
               placeholder="e.g. Wuse 2"
+              maxLength={100}
             />
-          </label>
-          <label>
-            What makes your food special?
-            <textarea
+            <FormControl
+              kind="textarea"
               name="description"
-              defaultValue={String(lastDraft.description || "")}
-              required={step === 1}
-              minLength={15}
+              label="What makes your food special?"
               placeholder="Tell us about your food and the people behind it."
+              maxLength={1500}
             />
-          </label>
-          <button type="submit" className="button full">
-            Continue
-            <ArrowUpRight size={17} />
-          </button>
+            <Button type="submit" className="full">
+              Continue
+              <ArrowUpRight size={17} />
+            </Button>
+          </div>
         </div>
-      </div>
-      <div hidden={step !== 2}>
-        <div className="stack-form">
-          <label>
-            Your name
-            <input
+        <div hidden={step !== 2}>
+          <div className="stack-form">
+            <FormControl
               name="ownerName"
-              defaultValue={String(lastDraft.ownerName || "")}
+              label="Your name"
               autoComplete="name"
-              required={step === 2}
               placeholder="First and last name"
+              maxLength={80}
             />
-          </label>
-          <label>
-            Email address
-            <input
+            <FormControl
               name="email"
-              defaultValue={String(lastDraft.email || "")}
+              label="Email address"
               type="email"
               autoComplete="email"
-              required={step === 2}
               placeholder="you@yourkitchen.com"
             />
-          </label>
-          <label>
-            Phone number
-            <input
+            <FormControl
               name="phone"
-              defaultValue={String(lastDraft.phone || "")}
+              label="Phone number"
               type="tel"
               autoComplete="tel"
-              required={step === 2}
-              pattern="[0-9+ ]{7,20}"
               placeholder="0801 234 5678"
             />
-          </label>
-          <label className="checkbox-label">
-            <input
-              required={step === 2}
-              type="checkbox"
+            <FormCheckbox
               name="acknowledgement"
+              label="I understand this is an application preview. My details will only be included in the copy I download."
             />
-            I understand this is an application preview. My details will only be
-            included in the copy I download.
-          </label>
-          <button type="submit" className="button full">
-            Create my application preview
-            <ArrowUpRight size={17} />
-          </button>
-          <button
-            type="button"
-            className="text-link"
-            onClick={() => {
-              setStep(1);
-              requestAnimationFrame(() =>
-                formRef.current
-                  ?.querySelector<HTMLInputElement>('[name="businessName"]')
-                  ?.focus(),
-              );
-            }}
-          >
-            Back to your kitchen
-          </button>
+            <Button type="submit" className="full">
+              Create my application preview
+              <ArrowUpRight size={17} />
+            </Button>
+            <Button
+              type="button"
+              variant="link"
+              onClick={() => {
+                setStep(1);
+                requestAnimationFrame(() => form.setFocus("businessName"));
+              }}
+            >
+              Back to your kitchen
+            </Button>
+          </div>
         </div>
-      </div>
-    </form>
+      </form>
+    </FormProvider>
   );
 }
 export function ContactForm() {
-  const [draft, setDraft] = useState<Record<string, FormDataEntryValue> | null>(
-    null,
-  );
-  return draft ? (
-    <div className="form-success">
-      <CheckCircle2 size={42} />
-      <h2 tabIndex={-1} ref={focusHeading}>
-        Your message is ready.
-      </h2>
-      <p>
-        The preview has no connected support inbox. Download your message to
-        keep it; nothing has been sent.
-      </p>
-      <button
-        className="button"
-        onClick={() => download(draft, "openbuka-message.json")}
-      >
-        <Download size={17} />
-        Download message
-      </button>
-      <button
-        className="text-link"
-        style={{ display: "flex", marginTop: 20 }}
-        onClick={() => setDraft(null)}
-      >
-        Write another message
-      </button>
-    </div>
-  ) : (
-    <form
-      className="stack-form"
-      onSubmit={(e) => {
-        e.preventDefault();
-        setDraft(Object.fromEntries(new FormData(e.currentTarget).entries()));
-      }}
-    >
-      <label>
-        Your name
-        <input
-          name="name"
-          autoComplete="name"
-          required
-          placeholder="What should we call you?"
-        />
-      </label>
-      <label>
-        Email address
-        <input
-          type="email"
-          name="email"
-          autoComplete="email"
-          required
-          placeholder="you@example.com"
-        />
-      </label>
-      <label>
-        What’s on your mind?
-        <select name="topic">
-          <option>Discovering food</option>
-          <option>Joining as a business</option>
-          <option>Partnerships</option>
-          <option>Careers</option>
-          <option>Something else</option>
-        </select>
-      </label>
-      <label>
-        Your message
-        <textarea
-          name="message"
-          required
-          minLength={10}
-          placeholder="We’re listening."
-        />
-      </label>
-      <p className="subtle-note">
-        This preview prepares a downloadable message. It does not send an email.
-      </p>
-      <button type="submit" className="button full">
-        Prepare my message
-        <ArrowUpRight size={18} />
-      </button>
-    </form>
-  );
-}
-export function SignInForm() {
-  const [name, setName] = useState("");
-  const [done, setDone] = useState(false);
-  if (done)
+  const [draft, setDraft] = useState<ContactValues | null>(null);
+  const form = useForm<ContactValues>({
+    resolver: zodResolver(contactSchema),
+    mode: "onSubmit",
+    defaultValues: {
+      name: "",
+      email: "",
+      topic: "Discovering food",
+      message: "",
+    },
+  });
+  if (draft)
     return (
       <div className="form-success">
         <CheckCircle2 size={42} />
         <h2 tabIndex={-1} ref={focusHeading}>
-          Make yourself at home, {name.trim()}.
+          Your message is ready.
+        </h2>
+        <p>
+          The preview has no connected support inbox. Download your message to
+          keep it; nothing has been sent.
+        </p>
+        <Button onClick={() => download(draft, "openbuka-message.json")}>
+          <Download size={17} />
+          Download message
+        </Button>
+        <Button
+          variant="link"
+          style={{ display: "flex", marginTop: 20 }}
+          onClick={() => {
+            form.reset();
+            setDraft(null);
+            requestAnimationFrame(() => form.setFocus("name"));
+          }}
+        >
+          Write another message
+        </Button>
+      </div>
+    );
+  return (
+    <FormProvider {...form}>
+      <form
+        className="stack-form"
+        noValidate
+        onSubmit={form.handleSubmit(setDraft)}
+      >
+        <FormControl
+          name="name"
+          label="Your name"
+          placeholder="What should we call you?"
+          autoComplete="name"
+          maxLength={80}
+        />
+        <FormControl
+          name="email"
+          label="Email address"
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+        />
+        <FormControl
+          kind="select"
+          name="topic"
+          label="What’s on your mind?"
+          options={contactTopics}
+        />
+        <FormControl
+          kind="textarea"
+          name="message"
+          label="Your message"
+          placeholder="We’re listening."
+          maxLength={3000}
+        />
+        <p className="subtle-note">
+          This preview prepares a downloadable message. It does not send an
+          email.
+        </p>
+        <Button type="submit" className="full">
+          Prepare my message
+          <ArrowUpRight size={18} />
+        </Button>
+      </form>
+    </FormProvider>
+  );
+}
+export function SignInForm() {
+  const [guest, setGuest] = useState<GuestValues | null>(null);
+  const form = useForm<GuestValues>({
+    resolver: zodResolver(guestSchema),
+    mode: "onSubmit",
+    defaultValues: { name: "" },
+  });
+  if (guest)
+    return (
+      <div className="form-success">
+        <CheckCircle2 size={42} />
+        <h2 tabIndex={-1} ref={focusHeading}>
+          Make yourself at home, {guest.name}.
         </h2>
         <p>
           You’re exploring as a demo guest. Your saved places and food bag stay
           in this browser; no account has been created.
         </p>
-        <Link href="/saved" className="button">
-          Explore your saved places
-          <ArrowUpRight size={17} />
-        </Link>
+        <Button asChild>
+          <Link href="/saved">
+            Explore your saved places
+            <ArrowUpRight size={17} />
+          </Link>
+        </Button>
       </div>
     );
   return (
-    <form
-      className="stack-form"
-      onSubmit={(e) => {
-        e.preventDefault();
-        setDone(true);
-      }}
-    >
-      <label>
-        What should we call you?
-        <input
-          required
+    <FormProvider {...form}>
+      <form
+        className="stack-form"
+        noValidate
+        onSubmit={form.handleSubmit(setGuest)}
+      >
+        <FormControl
+          name="name"
+          label="What should we call you?"
           maxLength={40}
           autoComplete="given-name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
           placeholder="Your first name"
         />
-      </label>
-      <p className="subtle-note">
-        Account sign-in will be available when OpenBuka launches. You can
-        explore this preview as a guest.
-      </p>
-      <button className="button" type="submit">
-        Continue as a demo guest
-        <ArrowUpRight size={17} />
-      </button>
-    </form>
+        <p className="subtle-note">
+          Account sign-in will be available when OpenBuka launches. You can
+          explore this preview as a guest.
+        </p>
+        <Button type="submit">
+          Continue as a demo guest
+          <ArrowUpRight size={17} />
+        </Button>
+      </form>
+    </FormProvider>
   );
 }
 export function StorageControls() {
   const { clearStoredItems, notify } = useApp();
   return (
-    <button
-      className="button button-secondary"
+    <Button
+      variant="secondary"
       onClick={() => {
         clearStoredItems();
         notify("Your saved places and bag have been cleared.");
       }}
     >
       Clear my saved places and bag
-    </button>
+    </Button>
   );
 }

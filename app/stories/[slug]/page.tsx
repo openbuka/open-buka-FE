@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import Loading from "@/app/loading";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { stories, businesses } from "@/data/catalog";
@@ -17,11 +19,19 @@ export async function generateMetadata({
     ? pageMetadata(story.title, story.excerpt, `/stories/${slug}`)
     : { title: "Story not found" };
 }
-export default async function Page({
+export default function Page({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  return (
+    <Suspense fallback={<Loading />}>
+      <StoryPage params={params} />
+    </Suspense>
+  );
+}
+
+async function StoryPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const story = stories.find((s) => s.slug === slug);
   if (!story) notFound();

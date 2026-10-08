@@ -6,6 +6,7 @@ import { Footer } from "@/components/layout/footer";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import "./globals.css";
 import "./design-refresh.css";
+import "./components.css";
 const space = localFont({
   src: [
     {

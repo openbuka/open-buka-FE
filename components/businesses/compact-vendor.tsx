@@ -17,7 +17,9 @@ export function CompactVendor({ business: b }: { business: Business }) {
         <div className="compact-vendor-meta">
           <Rating value={b.rating} count={b.reviewCount} />
           <Image src="/images/figma-meta-dot.svg" alt="" width={3} height={3} />
-          <span>{b.deliveryTime.toUpperCase()}</span>
+          <span>
+            {b.deliveryTime?.toUpperCase() || `${b.location}, ${b.city}`}
+          </span>
         </div>
       </div>
     </Link>

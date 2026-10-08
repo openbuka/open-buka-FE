@@ -25,7 +25,7 @@ export default function Page() {
       <PageHeading
         eyebrow="REAL PHOTOGRAPHY. REAL APPETITE."
         title="Behind the pictures."
-        description="Our preview uses food and cooking photography from Unsplash and Pexels. Photographs are illustrative, not depictions of the fictional businesses or named chefs."
+        description="Demo kitchens use illustrative photography from Unsplash and Pexels. Ravins Place features photos from its public restaurant gallery."
       />
       <div className="prose">
         <h2>Featured photography</h2>
@@ -38,6 +38,18 @@ export default function Page() {
             </li>
           ))}
         </ul>
+        <h2>Ravins Place</h2>
+        <p>
+          Dining room, rice and tea photographs are from the{" "}
+          <a
+            href="https://restaurantguru.com/Ravins-Place-Abuja"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Ravins Place gallery on Restaurant Guru
+          </a>
+          . Original photo attribution is retained.
+        </p>
         <h2>Supporting food photography</h2>
         <p>
           Grills, breads, vegetables, burgers, drinks, dining, breakfast,

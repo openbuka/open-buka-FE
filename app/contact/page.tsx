@@ -2,6 +2,8 @@ import Link from "next/link";
 import { PageHeading } from "@/components/ui/common";
 import { ContactForm } from "@/components/forms/forms";
 import { pageMetadata } from "@/lib/metadata";
+import { SocialLinks } from "@/components/layout/social-links";
+import { socialLinks } from "@/lib/social-links";
 export const metadata = pageMetadata(
   "Get in touch",
   "Food questions, business ideas or a good place we should know about.",
@@ -13,8 +15,8 @@ export default function Page() {
       <div>
         <PageHeading
           eyebrow="GOOD CONVERSATIONS START SOMEWHERE"
-          title="Pull up a chair."
-          description="A question about OpenBuka, a kitchen we should know about or an idea worth sharing? There’s room at our table."
+          title="Get in touch."
+          description="Have a question about OpenBuka or a local kitchen you’d like to suggest? We’d like to hear from you."
         />
         <div className="prose">
           <h3>A little help, right here.</h3>
@@ -25,10 +27,11 @@ export default function Page() {
           <div id="social">
             <h3>Let’s stay connected.</h3>
             <p>
-              Official Instagram, TikTok, Facebook and X links will appear here
-              when OpenBuka’s channels launch. In the meantime, explore{" "}
-              <Link href="/stories">Stories worth tasting</Link>.
+              {socialLinks.some(({ href }) => href)
+                ? "Follow OpenBuka for new kitchens, local favourites and food stories."
+                : "Our social channels are coming soon. For now, explore our latest food stories."}
             </p>
+            <SocialLinks />
           </div>
         </div>
       </div>

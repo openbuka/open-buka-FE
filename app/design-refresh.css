@@ -100,15 +100,16 @@ h3 {
   border-radius: 11px;
 }
 
-/* One headline and one action. Search has its own full-width row. */
+/* Search sits in a full-width band within the hero, with a comfortable form width. */
 .hero {
   background: var(--cream-50);
-  padding: 56px 0 40px;
+  padding: 56px 0 0;
 }
 .hero-grid {
   grid-template-columns: 1fr 1.08fr;
   gap: 36px 72px;
   align-items: center;
+  padding-bottom: 56px;
 }
 .hero-copy {
   padding: 0;
@@ -132,6 +133,7 @@ h3 {
 .hero-copy .hero-cta {
   padding-inline: 28px;
   min-height: 56px;
+  font-size: 16px;
 }
 .hero-visual {
   height: 460px;
@@ -173,11 +175,16 @@ h3 {
   width: 44px;
 }
 .hero-search-shelf {
-  grid-column: 1 / -1;
-  padding-top: 8px;
+  width: 100%;
+  padding-block: 36px;
+  border-top: 1px solid var(--border);
+  background: var(--cream-100);
 }
 .hero-search-form {
   display: flex;
+  width: 100%;
+  max-width: 960px;
+  margin-inline: auto;
   gap: 16px;
   padding: 12px;
   border: 1px solid var(--border);
@@ -190,6 +197,7 @@ h3 {
   padding: 0 16px;
   gap: 14px;
   flex: 1;
+  border: 0;
 }
 .hero-search-form .search-input input {
   height: 48px;
@@ -526,6 +534,7 @@ h3 {
   line-height: 1.7;
 }
 .story-card > .text-link {
+  display: inline-flex;
   font-size: 16px;
   margin-top: 18px;
 }
@@ -1068,6 +1077,12 @@ h3 {
   .business-nav {
     display: none;
   }
+  .desktop-nav {
+    display: none;
+  }
+  .mobile-menu-button {
+    display: inline-flex;
+  }
   .header-inner {
     gap: 28px;
   }
@@ -1264,11 +1279,12 @@ h3 {
     gap: 2px;
   }
   .hero {
-    padding: 32px 0 28px;
+    padding: 32px 0 0;
   }
   .hero-grid {
     grid-template-columns: 1fr;
     gap: 28px;
+    padding-bottom: 32px;
   }
   .hero-copy {
     grid-row: 1;
@@ -1285,17 +1301,17 @@ h3 {
     font-size: 16px;
   }
   .hero-search-shelf {
-    grid-row: 2;
-    padding: 0;
+    padding-block: 28px;
   }
   .hero-visual {
-    grid-row: 3;
+    grid-row: 2;
     height: 320px;
     margin: 0;
   }
   .hero-search-form {
     display: grid;
     grid-template-columns: 1fr 1fr;
+    max-width: 520px;
     padding: 10px;
     gap: 8px;
   }
@@ -1482,6 +1498,10 @@ h3 {
   .business-banner-grid {
     grid-template-columns: 1fr;
     gap: 36px;
+  }
+  .benefit-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
   }
   .business-banner h2 {
     font-size: 40px;

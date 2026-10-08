@@ -12,8 +12,8 @@ export default function Page() {
     <div className="container page-content">
       <PageHeading
         eyebrow="FROM OUR TABLE TO YOURS"
-        title="Stories worth tasting."
-        description="The places that feed us. The people who make them. And the little things that make a meal mean more."
+        title="From our neighbourhoods."
+        description="Recipes, food traditions and conversations with the people behind our local kitchens."
       />
       <p className="page-note">
         An illustrative first edition of OpenBuka Stories.

@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import Loading from "@/app/loading";
 import { businesses } from "@/data/catalog";
 import { BusinessProfile } from "@/components/businesses/business-profile";
 import { pageMetadata } from "@/lib/metadata";
@@ -15,11 +17,19 @@ export async function generateMetadata({
     ? pageMetadata(b.name, b.description, `/business/${b.slug}`)
     : { title: "Kitchen not found" };
 }
-export default async function Page({
+export default function Page({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  return (
+    <Suspense fallback={<Loading />}>
+      <KitchenPage params={params} />
+    </Suspense>
+  );
+}
+
+async function KitchenPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const business = businesses.find((b) => b.slug === slug);
   if (!business) notFound();
