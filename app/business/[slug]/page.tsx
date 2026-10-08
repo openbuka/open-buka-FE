@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Loading from "@/app/loading";
-import { businesses } from "@/data/catalog";
+import { businesses, imagePath } from "@/data/catalog";
 import { BusinessProfile } from "@/components/businesses/business-profile";
 import { pageMetadata } from "@/lib/metadata";
 export const generateStaticParams = () =>
@@ -14,7 +14,12 @@ export async function generateMetadata({
   const { slug } = await params;
   const b = businesses.find((b) => b.slug === slug);
   return b
-    ? pageMetadata(b.name, b.description, `/business/${b.slug}`)
+    ? pageMetadata(
+        b.name,
+        b.description,
+        `/business/${b.slug}`,
+        imagePath(b.image),
+      )
     : { title: "Kitchen not found" };
 }
 export default function Page({

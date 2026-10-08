@@ -1,6 +1,143 @@
 /* shadcn/ui primitives, matched to the OpenBuka Figma palette. */
+.logo {
+  flex-shrink: 0;
+}
+.brand-logo {
+  display: block;
+  width: 172px;
+  height: auto;
+}
+@media (max-width: 760px) {
+  .header .brand-logo {
+    width: 129px;
+  }
+}
 .footer-social {
   margin-top: 24px;
+}
+.share-kitchen-preview {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background: var(--cream-50);
+  border-radius: 14px;
+}
+.share-kitchen-preview .photo {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  border-radius: 10px;
+}
+.share-kitchen-preview h3 {
+  font-size: 20px;
+  line-height: 1.3;
+  margin-bottom: 5px;
+}
+.share-kitchen-preview p {
+  font-size: 14px;
+}
+.share-intro {
+  margin: 24px 0 16px;
+  font-size: 16px;
+}
+.share-platforms {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.share-platform {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 4px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.share-platform:hover {
+  background: var(--cream-50);
+}
+.share-platform-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+.share-platform-icon--whatsapp {
+  background: #e8f5eb;
+  color: #176b38;
+}
+.share-platform-icon--facebook {
+  background: #edf2ff;
+  color: #2457ad;
+}
+.share-platform-icon--x {
+  background: var(--cream-100);
+  color: var(--ink);
+}
+.share-platform-icon--telegram {
+  background: #eaf5fb;
+  color: #16769d;
+}
+.share-copy {
+  border-top: 1px solid var(--border);
+  margin-top: 24px;
+  padding-top: 22px;
+}
+.share-copy label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+.share-copy-row {
+  display: flex;
+  gap: 8px;
+}
+.share-copy-row .button {
+  flex-shrink: 0;
+  padding-inline: 18px;
+}
+.share-copy-row [data-slot="input"] {
+  font-size: 14px;
+}
+.share-status {
+  font-size: 14px;
+  margin-top: 10px;
+  min-height: 20px;
+}
+@media (max-width: 440px) {
+  .share-platforms {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .share-platform {
+    flex-direction: row;
+    justify-content: flex-start;
+    font-size: 13px;
+    gap: 8px;
+  }
+  .share-platform-icon {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+  .share-copy-row {
+    flex-direction: column;
+  }
+  .share-kitchen-preview {
+    padding: 12px;
+    gap: 12px;
+  }
+  .share-kitchen-preview .photo {
+    width: 52px;
+    height: 52px;
+  }
+  .share-kitchen-preview h3 {
+    font-size: 18px;
+  }
 }
 .footer-bottom {
   justify-content: center;

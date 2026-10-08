@@ -2,7 +2,8 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { ArrowUpRight, Heart, BadgeCheck, MapPin, Share2 } from "lucide-react";
+import { ArrowUpRight, Heart, BadgeCheck, MapPin } from "lucide-react";
+import { ShareButton } from "./share-button";
 import { useApp } from "@/components/providers";
 import { Photo, Rating } from "@/components/ui/common";
 import { naira, startingPrice } from "@/data/catalog";
@@ -16,22 +17,9 @@ export function BusinessCard({
   editorial?: boolean;
   layout?: "standard" | "feature";
 }) {
-  const { saved, toggleSave, notify } = useApp();
+  const { saved, toggleSave } = useApp();
   const isSaved = saved.includes(b.id);
   const price = startingPrice(b);
-  async function share() {
-    const url = `${window.location.origin}/business/${b.slug}`;
-    try {
-      if (navigator.share) await navigator.share({ title: b.name, url });
-      else {
-        await navigator.clipboard.writeText(url);
-        notify("Link copied. Good food is better shared.");
-      }
-    } catch (error) {
-      if (error instanceof Error && error.name !== "AbortError")
-        notify("Sharing is unavailable. You can copy this page’s address.");
-    }
-  }
   const content = (
     <>
       <div className="business-card-title">
@@ -81,16 +69,7 @@ export function BusinessCard({
           )}
         </span>
         <div>
-          {layout !== "feature" && (
-            <Button
-              variant="plain"
-              className="share-button"
-              aria-label={`Share ${b.name}`}
-              onClick={share}
-            >
-              <Share2 size={15} />
-            </Button>
-          )}
+          {layout !== "feature" && <ShareButton business={b} />}
           <Link className="text-link" href={`/business/${b.slug}`}>
             View menu
             <ArrowUpRight size={16} />

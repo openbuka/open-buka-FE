@@ -3,6 +3,7 @@ export function pageMetadata(
   title: string,
   description: string,
   path: string,
+  image = "/images/jollof.jpg",
 ): Metadata {
   return {
     title,
@@ -12,13 +13,13 @@ export function pageMetadata(
       title: `${title} | OpenBuka`,
       description,
       url: path,
-      images: ["/images/jollof.jpg"],
+      images: [image],
     },
     twitter: {
       card: "summary_large_image",
       title: `${title} | OpenBuka`,
       description,
-      images: ["/images/jollof.jpg"],
+      images: [image],
     },
   };
 }

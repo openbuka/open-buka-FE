@@ -1,5 +1,6 @@
 "use client";
 import { Card } from "@/components/ui/card";
+import { ShareButton } from "./share-button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
@@ -92,6 +93,7 @@ export function BusinessProfile({ business: b }: { business: Business }) {
             </div>
           </div>
           <div className="profile-actions">
+            <ShareButton business={b} showLabel />
             <Button
               variant="plain"
               className="button button-secondary"

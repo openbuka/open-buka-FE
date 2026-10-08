@@ -32,7 +32,6 @@ export const metadata: Metadata = {
     index: process.env.NEXT_PUBLIC_INDEXABLE === "true",
     follow: process.env.NEXT_PUBLIC_INDEXABLE === "true",
   },
-  icons: { icon: "/icon.svg" },
 };
 export default function RootLayout({
   children,

@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Photo } from "@/components/ui/common";
 import { mobileAppLinks } from "@/lib/mobile-app";
+import Image from "next/image";
 
 const stores = [
   { platform: "Android", name: "Google Play", href: mobileAppLinks.android },
@@ -103,7 +104,13 @@ export function AppDownloads() {
             </div>
             <div className="app-phone-content">
               <div className="app-phone-brand">
-                openbuka<span>.</span>
+                <Image
+                  src="/logo.svg"
+                  alt=""
+                  width={129}
+                  height={33}
+                  unoptimized
+                />
                 <Heart size={18} />
               </div>
               <p className="app-phone-heading">

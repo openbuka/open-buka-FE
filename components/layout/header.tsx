@@ -5,6 +5,7 @@ import {
   NativeSelectOption,
 } from "@/components/ui/native-select";
 import Link from "next/link";
+import Image from "next/image";
 import { Suspense, useState } from "react";
 import { ActiveLink } from "./active-link";
 import {
@@ -14,7 +15,6 @@ import {
   MapPin,
   ShoppingBag,
   Heart,
-  UtensilsCrossed,
 } from "lucide-react";
 import { useApp } from "@/components/providers";
 import { Dialog } from "@/components/ui/dialog";
@@ -27,10 +27,15 @@ const links = [
 export function Logo() {
   return (
     <Link href="/" className="logo" aria-label="OpenBuka home">
-      <span className="logo-symbol">
-        <UtensilsCrossed size={22} strokeWidth={2.2} />
-      </span>
-      openbuka<span className="logo-period">.</span>
+      <Image
+        src="/logo.svg"
+        alt="OpenBuka"
+        width={172}
+        height={44}
+        className="brand-logo"
+        loading="eager"
+        unoptimized
+      />
     </Link>
   );
 }
