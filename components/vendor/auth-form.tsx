@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, CircleCheck, FlaskConical } from "lucide-react";
 import {
@@ -18,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { WorkspaceInput } from "@/components/workspace/fields";
+import { SignInLayout } from "@/components/workspace/sign-in-layout";
 import { VendorSignOutButton } from "./sign-out-button";
 import {
   openVendorWorkspace,
@@ -155,27 +155,12 @@ function AuthLayout({
   const stepNumber = String(position).padStart(2, "0");
   const total = String(flow.length).padStart(2, "0");
   return (
-    <div className={styles.layout}>
-      <aside className={styles.brandPanel} aria-label="OpenBuka Vendor">
-        <Link className={styles.brand} href="/" aria-label="OpenBuka home">
-          <Image
-            src="/logo-inverse.svg"
-            width={172}
-            height={44}
-            alt=""
-            loading="eager"
-          />
-        </Link>
-        <span className={styles.context}>{context}</span>
-        <div className={styles.story}>
-          <span>Openbuka Vendor</span>
-          <p className={styles.headline}>
-            {stage.title.map((line) => (
-              <span key={line}>{line}</span>
-            ))}
-          </p>
-          <p className={styles.intro}>{stage.body}</p>
-        </div>
+    <SignInLayout
+      workspace="OpenBuka Vendor"
+      context={context}
+      headline={stage.title}
+      description={stage.body}
+      footer={
         <div className={styles.progress} aria-hidden="true">
           <div>
             <i style={{ width: `${(position / flow.length) * 100}%` }} />
@@ -185,7 +170,8 @@ function AuthLayout({
           </span>
           <span>© Openbuka 2026</span>
         </div>
-      </aside>
+      }
+    >
       <main className={styles.main} id="main-content">
         <div className={styles.content}>
           <div className={styles.topline}>
@@ -205,7 +191,7 @@ function AuthLayout({
           {children}
         </div>
       </main>
-    </div>
+    </SignInLayout>
   );
 }
 

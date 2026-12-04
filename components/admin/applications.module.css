@@ -1,0 +1,43 @@
+.queue {
+  overflow: hidden;
+}
+.queue table th[scope="row"] strong,
+.queue table th[scope="row"] small {
+  display: block;
+}
+.details {
+  display: grid;
+  gap: 10px;
+  padding-block: 18px;
+}
+.details div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+.details dt,
+.empty {
+  color: var(--ob-muted);
+}
+.details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.previousNote {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-bottom: 16px;
+}
+.result,
+.empty {
+  padding: 16px 22px;
+  font-size: 14px;
+}
+.result {
+  color: #246444;
+}
+.result:empty {
+  display: none;
+}

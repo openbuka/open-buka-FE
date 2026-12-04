@@ -33,6 +33,7 @@ const groups = [
       ["Careers", "/careers"],
       ["Get in touch", "/contact"],
       ["Photo credits", "/credits"],
+      ["Admin sign in", "/admin/sign-in"],
     ],
   },
   {

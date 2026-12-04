@@ -1,14 +1,13 @@
 import "server-only";
 import { DatabaseSync } from "node:sqlite";
-import { mkdirSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { mkdirSync, statSync } from "node:fs";
+import { dirname } from "node:path";
+import { vendorDatabasePath } from "./vendor-database-path.mjs";
 
 let connection: DatabaseSync | undefined;
 export function vendorDatabase() {
   if (connection) return connection;
-  const file =
-    process.env.OPENBUKA_STOREFRONT_DB ||
-    join(process.cwd(), ".openbuka", "storefronts.sqlite");
+  const file = vendorDatabasePath();
   mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
   const database = new DatabaseSync(file);
   database.exec(`
@@ -22,6 +21,24 @@ export function vendorDatabase() {
       UNIQUE(owner, workspace)
     );
     CREATE INDEX IF NOT EXISTS storefront_visibility ON storefronts(published);
+    CREATE TABLE IF NOT EXISTS application_events (
+      id INTEGER PRIMARY KEY,
+      outlet TEXT NOT NULL REFERENCES storefronts(slug) ON DELETE CASCADE,
+      fromStatus TEXT,
+      toStatus TEXT NOT NULL,
+      actor TEXT,
+      note TEXT NOT NULL DEFAULT '',
+      createdAt TEXT NOT NULL,
+      CHECK (
+        (fromStatus IS NULL AND toStatus = 'submitted' AND actor IS NULL) OR
+        (fromStatus IS NOT NULL AND actor IS NOT NULL AND (
+          (fromStatus = 'submitted' AND toStatus = 'in_review') OR
+          (fromStatus = 'in_review' AND toStatus IN ('approved', 'declined'))
+        ))
+      ),
+      UNIQUE(outlet, toStatus)
+    );
+    CREATE INDEX IF NOT EXISTS application_event_order ON application_events(outlet, id DESC);
     CREATE TABLE IF NOT EXISTS supply_partners (
       outlet TEXT NOT NULL REFERENCES storefronts(slug) ON DELETE CASCADE,
       id TEXT NOT NULL, name TEXT NOT NULL COLLATE NOCASE, kind TEXT NOT NULL,
@@ -48,6 +65,20 @@ export function vendorDatabase() {
   `);
   connection = database;
   return database;
+}
+
+export function existingVendorDatabase() {
+  if (connection) return connection;
+  const file = vendorDatabasePath();
+  if (file === ":memory:") return null;
+  // Anonymous catalogue reads must work before the first outlet creates the DB.
+  try {
+    statSync(file);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw error;
+  }
+  return vendorDatabase();
 }
 
 export function inVendorTransaction<T>(callback: () => T, readOnly = false): T {

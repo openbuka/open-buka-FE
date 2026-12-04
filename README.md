@@ -37,6 +37,8 @@ npm test
 PLAYWRIGHT_BASE_URL=http://localhost:3001 npm test
 ```
 
+The admin browser tests start their own local server with a temporary database and a test administrator. They run the production build automatically when it is missing or predates the admin routes.
+
 The browser suite covers search, URL-persisted filters, empty results, saved-place persistence, profile tabs, cart quantities and totals, demo checkout, recommendations, onboarding downloads, keyboard navigation, accessibility, local links and image loading. Layout checks cover all 36 application routes plus the 404 state at **320, 375, 390, 414, 768, 1024, 1280, 1440 and 1920px** (333 route/width combinations). All routes receive automated WCAG 2.2 AA scans at 320px and 1440px; drawers are checked at all nine widths. These automated checks complement visual review and do not replace a screen-reader audit.
 
 `npm run format` formats the frontend and tests. `node scripts/review.mjs review` captures every route at 390px and 1440px, produces contact sheets and records overflow/broken-image checks in `/tmp/openbuka-review/review`. Set `REVIEW_URL` to inspect a production preview instead. Run one Playwright suite at a time so its trace output is not overwritten.
@@ -51,9 +53,21 @@ In **Menu → Add dish** or **Edit dish**, vendors can upload a JPG, PNG or WebP
 
 In **Suppliers**, managers can register businesses that deliver ready-made food for resale or supply the kitchen with ingredients and other goods. In **Inventory**, managers and kitchen staff can enter opening stock, set reorder levels and record deliveries against a supplier. They record kitchen usage, waste and resale sales as stock movements. Each outlet keeps its own balances and history. Customer orders continue to reserve portions in **Menu**.
 
-Storefronts, menu photos, stock and pickup orders are stored in SQLite under `.openbuka/storefronts.sqlite`. Set `OPENBUKA_STOREFRONT_DB` to a file on a persistent writable volume when hosting this version. The shared preview login uses an HTTP-only device cookie to restore the vendor’s saved kitchens after a successful sign-in from the same browser. Customers can visit a published kitchen from other browsers. Deleting the vendor account removes its storefronts.
+Local development and self-hosted servers store storefronts, menu photos, stock, pickup orders and admin accounts in `.openbuka/storefronts.sqlite`. Set `OPENBUKA_STOREFRONT_DB` to use a specific SQLite file. For durable records, run this SQLite-backed version on a server with a persistent writable volume. The shared preview login uses an HTTP-only device cookie to restore the vendor’s saved kitchens after a successful sign-in from the same browser. Customers can visit a published kitchen from other browsers. Deleting the vendor account removes its storefronts.
+
+On Vercel Functions and AWS Lambda, the default SQLite file lives in the function’s temporary directory. Public browsing can serve the built-in catalogue before a database exists. Writes in this mode belong to one function instance and can disappear when it is recycled. Running the admin provisioning command on a developer machine only creates an account in the database that command opens. Durable vendor and admin data on Vercel requires a shared external database integration. [Vercel filesystem support](https://vercel.com/docs/functions/runtimes#file-system-support)
 
 The vendor sign-in preview runs in one Node.js process. The adapter in `lib/vendor-identity.ts` holds temporary sessions, memberships, outlet availability and order progress. Each outlet has its own queue. Management and order-desk staff can accept a ticket, mark it ready and complete the handoff. Sample tickets live in `lib/vendor-orders.ts`, with menu and sales examples in `components/vendor/dashboard-data.ts`. Server actions in `app/vendor/actions.ts` handle the forms and HTTP-only vendor cookies. Restarting the server clears preview sessions. When the vendor API is available, connect its verification, membership, session and order endpoints at the adapter.
+
+## Admin workspace
+
+Administrators sign in at [Admin sign in](http://localhost:3000/admin/sign-in) with their work email and password. To provision an account, run the following in the app environment, using the administrator's email address. The command prompts for a password and stores its hash in the same SQLite database used by the app.
+
+```bash
+npm run admin:create -- you@example.com
+```
+
+**Dashboard** shows registration and publication counts alongside open reviews. **Applications** lets an administrator start a review, approve it, or decline it with a reason. The vendor can read the decision and review note in Settings. **Vendors** lists registered outlets and their publication status. **Activity** records who changed a review, when it changed and the note they left. Application decisions track onboarding. Vendors control storefront publication.
 
 ## Web application components
 

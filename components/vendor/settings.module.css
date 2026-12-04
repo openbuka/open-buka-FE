@@ -121,6 +121,10 @@
 .workspace dl {
   margin: 0 0 15px;
 }
+.reviewNote {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .workspace dl > div {
   display: flex;
   justify-content: space-between;

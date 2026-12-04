@@ -1,0 +1,34 @@
+.directory {
+  min-width: 0;
+  overflow: hidden;
+}
+.directory :global(.ob-table-toolbar) {
+  flex-wrap: wrap;
+}
+.directory :global(.ob-table-scroll) {
+  max-width: 100%;
+}
+.directory th strong,
+.directory th small {
+  display: block;
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--action);
+  font-weight: 600;
+}
+.link:hover {
+  text-decoration: underline;
+}
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: 20px 22px;
+  color: var(--ob-muted);
+}
+.empty p {
+  margin: 0;
+}

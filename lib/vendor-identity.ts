@@ -214,7 +214,6 @@ export function verifyVendorCode({
     }
     return { ok: false, reason: "invalid" } as const;
   }
-  cancelVendorCode(challengeId);
   const registering = challenge.purpose === "register";
   const vendorType = registering ? challenge.vendorType : "restaurant";
   const existing = registering
@@ -259,9 +258,12 @@ export function verifyVendorCode({
         : []),
     ];
   }
-  if (!workspaces.length) return { ok: false, reason: "no-access" } as const;
+  if (!workspaces.length) {
+    cancelVendorCode(challengeId);
+    return { ok: false, reason: "no-access" } as const;
+  }
   const expires = Date.now() + sessionLifetime;
-  const token = issueToken(store.sessions, {
+  const session: Session = {
     storefrontKey: ownerKey,
     vendorId:
       existing?.vendorId ??
@@ -283,7 +285,21 @@ export function verifyVendorCode({
       ? new Set(existing.openOutlets)
       : new Set(registering ? [] : workspaces.map(({ id }) => id)),
     expires,
-  });
+  };
+  if (registering) {
+    const workspace = workspaces[0];
+    listings.inStorefrontTransaction(() => {
+      const draft = newStorefrontData(session, workspace);
+      listings.saveStorefront(digest(ownerKey), draft, () => ({
+        menu: [],
+        orders: [],
+        receipts: new Map(),
+      }));
+      listings.recordVendorRegistration(draft.settings.slug);
+    });
+  }
+  const token = issueToken(store.sessions, session);
+  cancelVendorCode(challengeId);
   revokeVendorSession(currentToken);
   return {
     ok: true,
@@ -344,6 +360,23 @@ export function getVendorSettingsState(token: string | undefined) {
   const session = current(store.sessions, token);
   if (!session?.selectedWorkspaceId) return;
   return accountSettings(session);
+}
+
+export function getVendorApplicationReview(
+  token: string | undefined,
+  workspaceId: string,
+) {
+  const session = current(store.sessions, token);
+  if (
+    !session ||
+    session.selectedWorkspaceId !== workspaceId ||
+    !workspaceId.endsWith("-main")
+  )
+    return null;
+  const workspace = session.workspaces.find((w) => w.id === workspaceId);
+  return workspace
+    ? listings.readVendorApplicationReview(outletSlug(session, workspace))
+    : null;
 }
 
 export function lookupVendorSession(

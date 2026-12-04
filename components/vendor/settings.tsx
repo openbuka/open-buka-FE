@@ -29,6 +29,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { WorkspaceButton, WorkspaceCard } from "@/components/workspace/records";
 import { VENDOR_ROLES } from "@/lib/vendor-auth-types";
+import {
+  applicationStatusLabels,
+  type VendorApplicationReview,
+} from "@/lib/admin-application-types";
 import { vendorSettingsPath } from "@/lib/vendor-navigation";
 import type {
   VendorSettings,
@@ -51,7 +55,7 @@ type AccountVendor = Pick<
   | "role"
   | "selectedWorkspaceId"
   | "settings"
->;
+> & { application: VendorApplicationReview | null };
 
 const tabs = [
   { key: "profile", label: "Profile", icon: UserRound },
@@ -260,6 +264,15 @@ function WorkspaceAccount({
           <ChevronsUpDown size={15} aria-hidden="true" />
           Switch workspace
         </WorkspaceButton>
+        {vendor.application && (
+          <div className={styles.outlet}>
+            <h3>Vendor application</h3>
+            <p>{applicationStatusLabels[vendor.application.status]}</p>
+            {vendor.application.note && (
+              <p className={styles.reviewNote}>{vendor.application.note}</p>
+            )}
+          </div>
+        )}
         {vendor.role === "management" && (
           <div className={styles.outlet}>
             <h3>Outlet status</h3>

@@ -13,7 +13,8 @@ export function SiteShell({
   children: ReactNode;
 }) {
   const segment = useSelectedLayoutSegment();
-  const workspace = segment === "workspace" || segment === "vendor";
+  const workspace =
+    segment === "workspace" || segment === "vendor" || segment === "admin";
   return (
     <>
       <a className="skip-link" href="#main-content">
