@@ -1,0 +1,169 @@
+/* A shared, quiet rhythm for actions throughout OpenBuka. */
+:root {
+  --ease-buka: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.desktop-nav a::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 18px;
+  left: 0;
+  height: 2px;
+  background: var(--brand);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.desktop-nav a:is(.active, :hover, :focus-visible)::after {
+  transform: scaleX(1);
+}
+
+.desktop-nav a:focus-visible {
+  outline: none;
+}
+
+.desktop-nav a:focus-visible::after {
+  background: var(--ring);
+}
+
+:is(.business-card, .dish-card):focus-within {
+  border-color: var(--field-border);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .desktop-nav a::after {
+    transition: transform 260ms var(--ease-buka);
+  }
+
+  :is(.button, .icon-button, .save-button) {
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      color 180ms ease,
+      box-shadow 260ms ease,
+      translate 260ms var(--ease-buka),
+      scale 200ms var(--ease-buka);
+  }
+
+  :is(.button, .icon-button, .save-button):active:not(:disabled) {
+    scale: 0.96;
+  }
+
+  :is(.text-link, .button, .dish-kitchen) > .lucide-arrow-up-right,
+  :is(.text-link, .button) > .lucide-arrow-right,
+  .kitchen-caption-arrow > svg,
+  .round-link > svg {
+    transition: translate 300ms var(--ease-buka);
+  }
+
+  :is(.text-link, .button, .dish-kitchen):focus-visible
+    > .lucide-arrow-up-right {
+    translate: 2px -2px;
+  }
+
+  :is(.text-link, .button):focus-visible > .lucide-arrow-right {
+    translate: 3px 0;
+  }
+
+  .save-button > svg {
+    transition:
+      fill 180ms ease,
+      scale 250ms var(--ease-buka);
+  }
+
+  .save-button[aria-pressed="true"] > svg {
+    animation: buka-save 420ms var(--ease-buka);
+  }
+
+  @keyframes buka-save {
+    0% {
+      scale: 1;
+    }
+    45% {
+      scale: 1.22;
+    }
+    100% {
+      scale: 1;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    /* Individual translate leaves the scroll-reveal transform untouched. */
+    :is(.business-card, .dish-card) {
+      transition:
+        translate 360ms var(--ease-buka),
+        box-shadow 360ms var(--ease-buka),
+        border-color 220ms ease;
+    }
+
+    :is(.business-card, .dish-card):hover {
+      translate: 0 -2px;
+      box-shadow: 0 6px 18px -8px #181f2e1c;
+      border-color: var(--field-border);
+    }
+
+    :is(.business-card, .dish-card):focus-within {
+      transition: none;
+      translate: none;
+      box-shadow: none;
+    }
+
+    :is(.business-card, .dish-card, .story-card, .pick-feature) .photo img {
+      transition: transform 650ms var(--ease-buka);
+    }
+
+    :is(.business-card, .dish-card, .story-card, .pick-feature):hover
+      .photo
+      img {
+      transform: scale(1.045);
+    }
+
+    .category-card .photo {
+      transition:
+        translate 380ms var(--ease-buka),
+        box-shadow 380ms var(--ease-buka);
+    }
+
+    .category-card .photo img {
+      transition: transform 600ms var(--ease-buka);
+    }
+
+    .category-card:hover .photo {
+      translate: 0 -5px;
+      box-shadow: 0 12px 22px -12px #65311540;
+    }
+
+    .category-card:hover .photo img {
+      transform: scale(1.07) rotate(-2deg);
+    }
+
+    .button:hover:not(:disabled) {
+      translate: 0 -2px;
+      box-shadow: 0 8px 16px -10px #63341a66;
+    }
+
+    :is(.text-link, .button, .dish-kitchen):hover > .lucide-arrow-up-right,
+    .kitchen-caption:hover .kitchen-caption-arrow > svg,
+    .pick-feature:hover .round-link > svg {
+      translate: 2px -2px;
+    }
+
+    :is(.text-link, .button):hover > .lucide-arrow-right {
+      translate: 3px 0;
+    }
+
+    .save-button:hover > svg {
+      scale: 1.1;
+    }
+  }
+}
+
+/* Also neutralize the original photo zoom for reduced-motion visitors. */
+@media (prefers-reduced-motion: reduce) {
+  :is(.business-card, .dish-card, .story-card, .category-card, .pick-feature)
+    .photo
+    img {
+    transform: none !important;
+  }
+}

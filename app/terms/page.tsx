@@ -23,12 +23,11 @@ export default function Page() {
           Ravins Place, are identified by their linked sources and do not offer
           checkout. Photography is credited separately.
         </p>
-        <h2>No live orders or accounts</h2>
+        <h2>Foodie sign-in and demo checkout</h2>
         <p>
+          Foodies can sign in with a one-time code sent to their email address.
           The bag and checkout are demonstrations. No order is sent, no money is
-          charged and no delivery is arranged. Guest access is not
-          authentication, and preparing a business application does not create a
-          vendor account.
+          charged and no delivery is arranged.
         </p>
         <h2>Before a live service</h2>
         <p>

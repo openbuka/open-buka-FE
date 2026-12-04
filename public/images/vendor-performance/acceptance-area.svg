@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="97" height="48" viewBox="0 0 97 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path id="Soft sparkline area" d="M0 38C11.1146 36 14.1458 22 24.25 25C31.3229 28 34.3542 16 44.4583 15C53.5521 15 55.5729 24 64.6667 18C71.7396 12 74.7708 20 81.8438 14L97 0V48H0V38Z" fill="url(#paint0_linear_0_5)"/>
+<defs>
+<linearGradient id="paint0_linear_0_5" x1="48.5" y1="0" x2="48.5" y2="48" gradientUnits="userSpaceOnUse">
+<stop stop-color="#208B32" stop-opacity="0.18"/>
+<stop offset="1" stop-color="#208B32" stop-opacity="0"/>
+</linearGradient>
+</defs>
+</svg>

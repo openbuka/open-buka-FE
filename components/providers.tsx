@@ -11,18 +11,32 @@ import {
 import { businesses, foods } from "@/data/catalog";
 import type { CartItem } from "@/types";
 import { canAddToBag } from "@/lib/ordering";
+import { savedFoodKey, isStorefrontWishlistKey } from "@/lib/wishlist";
+import { normalizeState, type NigerianState } from "@/lib/nigerian-states";
+
+const wishlistKeys = new Set([
+  ...businesses.map(({ id }) => id),
+  ...foods.map(({ id }) => savedFoodKey(id)),
+]);
+function isWishlistKey(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    (wishlistKeys.has(value) || isStorefrontWishlistKey(value))
+  );
+}
 type State = {
   saved: string[];
   cart: CartItem[];
-  city: string;
+  city: NigerianState;
   hydrated: boolean;
 };
 type Action =
   | { type: "hydrate"; value: Partial<State> }
   | { type: "save"; id: string }
+  | { type: "remove-saved"; ids: string[] }
   | { type: "quantity"; id: string; quantity: number }
   | { type: "add"; id: string }
-  | { type: "city"; city: string }
+  | { type: "city"; city: NigerianState }
   | { type: "clear" }
   | { type: "clear-storage" };
 const initial: State = { saved: [], cart: [], city: "Abuja", hydrated: false };
@@ -31,12 +45,16 @@ function reducer(state: State, action: Action): State {
     case "hydrate":
       return { ...state, ...action.value, hydrated: true };
     case "save":
-      if (!businesses.some((b) => b.id === action.id)) return state;
       return {
         ...state,
         saved: state.saved.includes(action.id)
           ? state.saved.filter((id) => id !== action.id)
           : [...state.saved, action.id],
+      };
+    case "remove-saved":
+      return {
+        ...state,
+        saved: state.saved.filter((id) => !action.ids.includes(id)),
       };
     case "add":
     case "quantity": {
@@ -70,6 +88,7 @@ function reducer(state: State, action: Action): State {
 }
 type AppContext = State & {
   toggleSave: (id: string) => void;
+  removeSaved: (ids: string[]) => void;
   setQuantity: (id: string, quantity: number) => void;
   addItem: (id: string) => void;
   setCity: (city: string) => void;
@@ -84,14 +103,12 @@ export function Providers({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initial);
   const [cartOpen, setCartOpen] = useState(false);
   const [message, setMessage] = useState("");
-  const setCity = useCallback((city: string) => {
+  const setCity = useCallback((value: string) => {
+    const city = normalizeState(value);
+    if (!city) return;
     dispatch({ type: "city", city });
     const url = new URL(window.location.href);
-    if (
-      url.searchParams.has("city") &&
-      url.searchParams.get("city") !== city &&
-      url.searchParams.get("city") !== "all"
-    ) {
+    if (url.searchParams.has("city") && url.searchParams.get("city") !== city) {
       url.searchParams.set("city", city);
       window.history.replaceState(
         null,
@@ -126,16 +143,10 @@ export function Providers({ children }: { children: ReactNode }) {
         type: "hydrate",
         value: {
           saved: Array.isArray(data.saved)
-            ? [
-                ...new Set<string>(
-                  data.saved.filter((id: unknown) =>
-                    businesses.some((b) => b.id === id),
-                  ),
-                ),
-              ]
+            ? [...new Set<string>(data.saved.filter(isWishlistKey))]
             : [],
           cart,
-          city: ["Abuja", "Lagos"].includes(data.city) ? data.city : "Abuja",
+          city: normalizeState(data.city) ?? initial.city,
         },
       });
     } catch {
@@ -164,11 +175,12 @@ export function Providers({ children }: { children: ReactNode }) {
     return () => clearTimeout(timer);
   }, [message]);
   const toggleSave = (id: string) => {
+    if (!isWishlistKey(id)) return;
     dispatch({ type: "save", id });
     setMessage(
       state.saved.includes(id)
-        ? "Removed from your saved places."
-        : "Saved. Your next favourite is waiting.",
+        ? "Removed from your wishlist."
+        : "Added to your wishlist.",
     );
   };
   const setQuantity = (id: string, quantity: number) =>
@@ -178,6 +190,7 @@ export function Providers({ children }: { children: ReactNode }) {
       value={{
         ...state,
         toggleSave,
+        removeSaved: (ids) => dispatch({ type: "remove-saved", ids }),
         setQuantity,
         addItem: (id) => {
           const food = foods.find((f) => f.id === id);

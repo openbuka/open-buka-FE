@@ -1,7 +1,19 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  async redirects() {
+    return [
+      {
+        source: "/sign-in",
+        has: [{ type: "query", key: "role", value: "business" }],
+        destination: "/vendor/sign-in",
+        permanent: false,
+      },
+    ];
+  },
+  experimental: {
+    authInterrupts: true,
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

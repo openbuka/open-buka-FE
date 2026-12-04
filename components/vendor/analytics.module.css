@@ -1,0 +1,81 @@
+.report {
+  container: analytics-report / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--vd-gap, 18px);
+  min-width: 0;
+  padding-block-start: 14px;
+}
+.reportHeader,
+.filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.reportHeader {
+  justify-content: space-between;
+}
+.reportHeader h2 {
+  margin: 0;
+  color: var(--ob-ink);
+  font: inherit;
+  font-size: clamp(23px, 2.3cqi, 30px);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+.dates {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  margin: 5px 0 0;
+  color: var(--vd-muted);
+  font-size: 13px;
+}
+.dates strong {
+  color: var(--ob-ink);
+  font-weight: 550;
+}
+.filters {
+  gap: 8px;
+  min-width: 0;
+  --field-height: 44px;
+}
+.filters .channel {
+  width: 151px;
+}
+.topGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+  gap: var(--vd-gap, 18px);
+}
+.note {
+  margin: 0;
+  color: var(--vd-muted);
+  font-size: 12px;
+}
+@container analytics-report (max-width: 780px) {
+  .topGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container analytics-report (max-width: 520px) {
+  .filters {
+    justify-content: space-between;
+  }
+  .reportHeader {
+    align-items: flex-start;
+  }
+  .reportHeader .export {
+    min-height: 36px;
+  }
+}
+@container analytics-report (max-width: 350px) {
+  .filters :global(.ob-period-filter) {
+    flex-wrap: wrap;
+  }
+  .filters :global(.ob-period-filter) > button {
+    padding-inline: 5px;
+  }
+}

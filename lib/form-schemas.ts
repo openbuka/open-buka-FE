@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { normalizePhoneNumber, PHONE_COUNTRIES } from "./phone-number";
+import { stateValues } from "./nigerian-states";
 
-export const cities = ["Abuja", "Lagos"] as const;
 export const businessTypes = [
   "Restaurant",
   "Buka",
@@ -41,7 +42,7 @@ export const joinSchema = z.object({
       (value) => businessTypes.some((type) => type === value),
       "Choose a business type.",
     ),
-  city: z.enum(["Abuja", "Lagos", "Another Nigerian city"]),
+  city: z.enum(stateValues),
   neighbourhood: z
     .string()
     .trim()
@@ -55,18 +56,25 @@ export const joinSchema = z.object({
   ownerName: personName,
   email,
   phone: z
-    .string()
-    .trim()
-    .regex(/^\+?[\d\s()-]{7,24}$/, "Enter a valid phone number.")
-    .refine((value) => {
-      const digits = value.replace(/\D/g, "");
-      return digits.length >= 7 && digits.length <= 15;
-    }, "Use a phone number with 7 to 15 digits."),
+    .object({
+      country: z.enum(PHONE_COUNTRIES.map(({ country }) => country)),
+      number: z.string(),
+    })
+    .transform(({ number, country }, context) => {
+      const phone = normalizePhoneNumber(number, country);
+      if (phone) return phone;
+      context.addIssue({
+        code: "custom",
+        message: "Enter a valid phone number.",
+      });
+      return z.NEVER;
+    }),
   acknowledgement: z
     .boolean()
     .refine(Boolean, "Please confirm that you understand this is a preview."),
 });
 export type JoinValues = z.infer<typeof joinSchema>;
+export type JoinFormValues = z.input<typeof joinSchema>;
 export const kitchenFields = [
   "businessName",
   "businessType",
@@ -86,14 +94,6 @@ export const contactSchema = z.object({
     .max(3000, "Keep your message under 3,000 characters."),
 });
 export type ContactValues = z.infer<typeof contactSchema>;
-export const guestSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, "Enter your first name.")
-    .max(40, "Keep your name under 40 characters."),
-});
-export type GuestValues = z.infer<typeof guestSchema>;
 export const checkoutSchema = z
   .object({
     name: personName,
@@ -115,7 +115,7 @@ export const checkoutSchema = z
 export type CheckoutValues = z.infer<typeof checkoutSchema>;
 export const searchSchema = z.object({
   query: z.string().trim().max(200, "Keep your search under 200 characters."),
-  city: z.enum(cities),
+  city: z.enum(stateValues),
 });
 export type SearchValues = z.infer<typeof searchSchema>;
 export const mealSchema = z.object({

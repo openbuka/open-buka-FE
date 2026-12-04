@@ -1,0 +1,134 @@
+.prep {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  color: var(--ob-ink);
+  container: prep-list / inline-size;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.header h2,
+.prep h3 {
+  margin: 0;
+  font-family: inherit;
+  letter-spacing: -0.03em;
+}
+.header h2 {
+  font-size: 23px;
+}
+.header p,
+.empty p {
+  margin: 4px 0 0;
+  color: var(--vd-muted);
+  font-size: 14px;
+}
+.header > :global(.ob-control-wrap) {
+  width: min(180px, 100%);
+}
+.stations {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+.card,
+.notes,
+.empty {
+  min-width: 0;
+  padding: 0;
+  box-shadow: none;
+}
+.prep h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 18px 20px;
+  font-size: 16px;
+}
+.prep h3 svg {
+  color: var(--vd-muted);
+}
+.card table {
+  width: 100%;
+  min-width: 0;
+}
+.card :is(th, td) {
+  padding: 10px 16px;
+}
+.card :is(th, td):not(:first-child) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.card tbody th {
+  overflow-wrap: anywhere;
+  font-weight: 550;
+}
+.links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+.ticket {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 28px;
+  background: transparent;
+  color: var(--action);
+  font-family: inherit;
+  line-height: 1.4;
+  font-size: 12px;
+  font-weight: 550;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.ticket:hover,
+.ticket:focus-visible {
+  text-decoration: underline;
+}
+.notes ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 20px 14px;
+}
+.notes li {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  border-top: 1px solid var(--card-border);
+  padding-block: 8px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.notes li .ticket {
+  flex: none;
+}
+.empty {
+  padding: 32px 20px;
+  text-align: center;
+}
+.empty svg {
+  margin: 0 auto;
+  color: var(--vd-muted);
+}
+.empty h3 {
+  justify-content: center;
+  padding: 6px 0 0;
+}
+@container prep-list (max-width: 380px) {
+  .card :is(th, td) {
+    padding-inline: 9px;
+  }
+  .notes li {
+    flex-wrap: wrap;
+    gap: 1px 9px;
+  }
+}

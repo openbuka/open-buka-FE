@@ -1,23 +1,30 @@
 "use client";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import Link from "next/link";
 import { ArrowUpRight, CheckCircle2, Download } from "lucide-react";
-import { FormProvider, useForm } from "react-hook-form";
+import {
+  FormProvider,
+  Controller,
+  useForm,
+  useFormContext,
+} from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useApp } from "@/components/providers";
 import { Button } from "@/components/ui/button";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { PhoneInput } from "@/components/ui/phone-input";
 import { FormControl, FormCheckbox } from "./form-control";
+import { DEFAULT_PHONE_COUNTRY } from "@/lib/phone-number";
+import { stateOptions } from "@/lib/nigerian-states";
 import {
   businessTypes,
   contactTopics,
   joinSchema,
   kitchenFields,
   contactSchema,
-  guestSchema,
   type JoinValues,
+  type JoinFormValues,
   type ContactValues,
-  type GuestValues,
 } from "@/lib/form-schemas";
 
 function download(data: object, filename: string) {
@@ -32,6 +39,36 @@ function download(data: object, filename: string) {
 }
 function focusHeading(node: HTMLHeadingElement | null) {
   node?.focus();
+}
+function ApplicationPhoneField() {
+  const id = useId();
+  const { control, formState } = useFormContext<JoinFormValues>();
+  return (
+    <Controller
+      control={control}
+      name="phone"
+      render={({ field, fieldState }) => (
+        <Field data-invalid={fieldState.invalid}>
+          <FieldLabel htmlFor={id}>Phone number</FieldLabel>
+          <PhoneInput
+            id={id}
+            name={field.name}
+            ref={field.ref}
+            value={field.value}
+            onValueChange={field.onChange}
+            onBlur={field.onBlur}
+            required
+            disabled={!formState.isReady}
+            aria-invalid={fieldState.invalid}
+            aria-describedby={fieldState.error ? `${id}-error` : undefined}
+          />
+          {fieldState.error && (
+            <FieldError id={`${id}-error`} errors={[fieldState.error]} />
+          )}
+        </Field>
+      )}
+    />
+  );
 }
 export function JoinForm() {
   const params = useSearchParams();
@@ -50,7 +87,7 @@ export function JoinForm() {
 function JoinFields({ initialType }: { initialType: string }) {
   const [step, setStep] = useState(1);
   const [draft, setDraft] = useState<JoinValues | null>(null);
-  const form = useForm<JoinValues>({
+  const form = useForm<JoinFormValues, unknown, JoinValues>({
     resolver: zodResolver(joinSchema),
     mode: "onSubmit",
     defaultValues: {
@@ -61,13 +98,13 @@ function JoinFields({ initialType }: { initialType: string }) {
       description: "",
       ownerName: "",
       email: "",
-      phone: "",
+      phone: { country: DEFAULT_PHONE_COUNTRY, number: "" },
       acknowledgement: false,
     },
   });
   const submit = form.handleSubmit(
     (values) => {
-      form.reset(values);
+      form.reset({ ...values, phone: form.getValues("phone") });
       setDraft(values);
     },
     (errors) => {
@@ -156,8 +193,8 @@ function JoinFields({ initialType }: { initialType: string }) {
               <FormControl
                 kind="select"
                 name="city"
-                label="City"
-                options={["Abuja", "Lagos", "Another Nigerian city"]}
+                label="State"
+                options={stateOptions}
               />
             </div>
             <FormControl
@@ -195,13 +232,7 @@ function JoinFields({ initialType }: { initialType: string }) {
               autoComplete="email"
               placeholder="you@yourkitchen.com"
             />
-            <FormControl
-              name="phone"
-              label="Phone number"
-              type="tel"
-              autoComplete="tel"
-              placeholder="0801 234 5678"
-            />
+            <ApplicationPhoneField />
             <FormCheckbox
               name="acknowledgement"
               label="I understand this is an application preview. My details will only be included in the copy I download."
@@ -312,58 +343,6 @@ export function ContactForm() {
     </FormProvider>
   );
 }
-export function SignInForm() {
-  const [guest, setGuest] = useState<GuestValues | null>(null);
-  const form = useForm<GuestValues>({
-    resolver: zodResolver(guestSchema),
-    mode: "onSubmit",
-    defaultValues: { name: "" },
-  });
-  if (guest)
-    return (
-      <div className="form-success">
-        <CheckCircle2 size={42} />
-        <h2 tabIndex={-1} ref={focusHeading}>
-          Make yourself at home, {guest.name}.
-        </h2>
-        <p>
-          You’re exploring as a demo guest. Your saved places and food bag stay
-          in this browser; no account has been created.
-        </p>
-        <Button asChild>
-          <Link href="/saved">
-            Explore your saved places
-            <ArrowUpRight size={17} />
-          </Link>
-        </Button>
-      </div>
-    );
-  return (
-    <FormProvider {...form}>
-      <form
-        className="stack-form"
-        noValidate
-        onSubmit={form.handleSubmit(setGuest)}
-      >
-        <FormControl
-          name="name"
-          label="What should we call you?"
-          maxLength={40}
-          autoComplete="given-name"
-          placeholder="Your first name"
-        />
-        <p className="subtle-note">
-          Account sign-in will be available when OpenBuka launches. You can
-          explore this preview as a guest.
-        </p>
-        <Button type="submit">
-          Continue as a demo guest
-          <ArrowUpRight size={17} />
-        </Button>
-      </form>
-    </FormProvider>
-  );
-}
 export function StorageControls() {
   const { clearStoredItems, notify } = useApp();
   return (
@@ -371,10 +350,10 @@ export function StorageControls() {
       variant="secondary"
       onClick={() => {
         clearStoredItems();
-        notify("Your saved places and bag have been cleared.");
+        notify("Your wishlist and bag have been cleared.");
       }}
     >
-      Clear my saved places and bag
+      Clear my wishlist and bag
     </Button>
   );
 }

@@ -1,0 +1,81 @@
+.ob-workspace.vd-shell {
+  --ob-ink: #111d3d;
+  --ob-canvas: #fcfcfe;
+  --vd-muted: #52617b;
+  --vd-line: color-mix(in srgb, var(--card-border) 65%, transparent);
+  --vd-gutter: clamp(18px, 2.15vw, 36px);
+  --vd-gap: clamp(14px, 1.2vw, 20px);
+  grid-template-columns: clamp(208px, 18.12vw, 303px) minmax(0, 1fr);
+}
+.ob-canvas.vd-canvas {
+  container: vendor-content / inline-size;
+  display: grid;
+  align-content: start;
+  gap: var(--vd-gap);
+  max-width: none;
+  padding: 4px var(--vd-gutter) 30px;
+}
+.vd-canvas:focus {
+  outline: none;
+}
+.vd-shell .ob-surface[data-view="orders"] {
+  background: white;
+}
+.vd-overview {
+  display: grid;
+  align-items: stretch;
+  grid-template-columns: minmax(0, 81fr) minmax(0, 47fr);
+  gap: var(--vd-gap);
+}
+.vd-heading-tools {
+  display: flex;
+  justify-content: flex-end;
+}
+.vd-heading-tools .ob-action {
+  min-height: 36px;
+  padding: 7px 12px;
+  font-size: 12px;
+}
+
+.vd-records .vd-panel-heading {
+  align-items: center;
+  margin: 0 0 18px;
+}
+.vd-records .ob-data-table tbody th {
+  min-width: 65px;
+}
+
+.vd-empty {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 4px;
+  min-height: 176px;
+  padding: 18px;
+  text-align: center;
+}
+.vd-empty svg {
+  margin-bottom: 4px;
+  color: #847362;
+}
+.vd-empty p {
+  color: var(--vd-muted);
+  font-size: 13px;
+  margin: 0;
+}
+
+@media (max-width: 1120px) {
+  .vd-overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .ob-workspace.vd-shell {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    --vd-gutter: 16px;
+  }
+  .vd-heading-tools {
+    justify-content: flex-start;
+  }
+}

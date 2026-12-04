@@ -1,0 +1,161 @@
+.profile {
+  --profile-pad: clamp(17px, 2.4vw, 30px);
+  min-width: 0;
+  container: profile-form / inline-size;
+  padding: 0;
+  color: var(--ob-ink);
+  box-shadow: none;
+}
+.photoSection {
+  padding: var(--profile-pad);
+  border-bottom: 1px solid var(--card-border);
+}
+.photoRow,
+.photoActions,
+.formActions,
+.footer {
+  display: flex;
+  align-items: center;
+}
+.photoRow {
+  flex-wrap: wrap;
+  gap: 15px 18px;
+}
+.photoPreview {
+  position: relative;
+  flex: none;
+  display: flex;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.photoPreview:focus-visible {
+  border-color: var(--ring);
+  outline: none;
+}
+.photoPreview:disabled {
+  cursor: default;
+}
+.camera {
+  position: absolute;
+  inset: auto -2px 0 auto;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: var(--ob-ink, #121a32);
+  color: white;
+}
+.photoLabel {
+  flex: 1 1 155px;
+  min-width: 0;
+}
+.photoLabel h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.photoLabel h2,
+.section legend {
+  margin: 0;
+  color: var(--ob-ink);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 640;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+}
+.photoLabel p,
+.feedback {
+  margin: 4px 0 0;
+  color: var(--vd-muted);
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.photoActions,
+.formActions {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.section {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0 var(--profile-pad) var(--profile-pad);
+  border: 0;
+}
+.section legend {
+  width: 100%;
+  padding: var(--profile-pad) 0 17px;
+}
+.section + .section {
+  border-top: 1px solid var(--card-border);
+}
+.section + .section legend {
+  float: left;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px 20px;
+  min-width: 0;
+}
+.full {
+  grid-column: 1 / -1;
+}
+.grid textarea {
+  min-height: 72px;
+}
+.readonly {
+  background: #f6f7f9;
+  color: var(--vd-muted);
+  font-variant-numeric: tabular-nums;
+}
+.footer {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 17px var(--profile-pad);
+  border-top: 1px solid var(--card-border);
+}
+.footer .formActions {
+  margin-inline-start: auto;
+}
+.feedback {
+  color: #176342;
+  font-size: 13px;
+}
+.feedback[data-error="true"] {
+  color: var(--error);
+}
+.feedback:empty {
+  margin: 0;
+}
+.photoSection > .feedback:not(:empty) {
+  margin-top: 12px;
+}
+@container profile-form (max-width: 530px) {
+  .photoActions {
+    flex-basis: 100%;
+  }
+  .grid {
+    gap: 16px 12px;
+  }
+}
+@container profile-form (max-width: 420px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .photoRow {
+    gap: 14px 12px;
+  }
+  .photoLabel {
+    flex-basis: 115px;
+  }
+}

@@ -6,21 +6,23 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Photo } from "@/components/ui/common";
 import { useApp } from "@/components/providers";
-import { businesses } from "@/data/catalog";
 import { FoodDiscount, FoodPrice, FoodRating } from "./food-details";
-import type { DiscoveryFood } from "@/types";
+import { SaveButton } from "./save-button";
+import type { Business, DiscoveryFood } from "@/types";
 import { canAddToBag } from "@/lib/ordering";
+import { savedFoodKey } from "@/lib/wishlist";
 
 export function FoodCard({
   food,
+  business,
   showKitchen = true,
 }: {
   food: DiscoveryFood;
+  business: Business;
   showKitchen?: boolean;
 }) {
   const { addItem } = useApp();
-  const business = businesses.find((b) => b.id === food.businessId)!;
-  const available = canAddToBag(business);
+  const available = canAddToBag(business) && food.available !== false;
   return (
     <Card asChild>
       <article className="dish-card" id={showKitchen ? undefined : food.id}>
@@ -28,12 +30,13 @@ export function FoodCard({
         <Photo
           name={food.image}
           alt={
-            food.source
+            business.published || food.source
               ? `${food.name} at ${business.name}`
               : `${food.name} — illustrative menu photography`
           }
           sizes="(max-width: 600px) 90vw, (max-width: 1000px) 45vw, 30vw"
         />
+        <SaveButton saveKey={savedFoodKey(food.id)} name={food.name} />
         <div className="dish-card-content">
           <div className="dish-card-meta">
             <span className="dish-category">{food.category}</span>
@@ -55,14 +58,32 @@ export function FoodCard({
           )}
           <div className="dish-card-bottom">
             <FoodPrice food={food} />
-            <Button
-              disabled={!available}
-              onClick={() => addItem(food.id)}
-              aria-label={`Add ${food.name} to bag`}
-            >
-              {available ? "Add to bag" : "Closed"}
-              <Plus size={16} aria-hidden="true" />
-            </Button>
+            {food.menuItemId && !available ? (
+              <Button
+                disabled
+                aria-label={`${food.name} is ${food.available === false ? "unavailable" : "at a closed kitchen"}`}
+              >
+                {food.available === false ? "Unavailable" : "Closed"}
+              </Button>
+            ) : food.menuItemId ? (
+              <Button asChild>
+                <Link
+                  href={`/business/${business.slug}?dish=${encodeURIComponent(food.menuItemId)}#pickup`}
+                  aria-label={`Order ${food.name}`}
+                >
+                  Order <ArrowUpRight size={16} aria-hidden="true" />
+                </Link>
+              </Button>
+            ) : (
+              <Button
+                disabled={!available}
+                onClick={() => addItem(food.id)}
+                aria-label={`Add ${food.name} to bag`}
+              >
+                {available ? "Add to bag" : "Closed"}
+                <Plus size={16} aria-hidden="true" />
+              </Button>
+            )}
           </div>
         </div>
       </article>

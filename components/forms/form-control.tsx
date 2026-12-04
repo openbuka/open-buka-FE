@@ -18,7 +18,7 @@ type Props = {
   type?: ComponentProps<"input">["type"];
   placeholder?: string;
   autoComplete?: string;
-  options?: readonly string[];
+  options?: readonly (string | { value: string; label: string })[];
   maxLength?: number;
 };
 
@@ -53,11 +53,17 @@ export function FormControl({
               {props.placeholder}
             </NativeSelectOption>
           )}
-          {options.map((option) => (
-            <NativeSelectOption key={option} value={option}>
-              {option}
-            </NativeSelectOption>
-          ))}
+          {options.map((option) => {
+            const { label, value } =
+              typeof option === "string"
+                ? { label: option, value: option }
+                : option;
+            return (
+              <NativeSelectOption key={value} value={value}>
+                {label}
+              </NativeSelectOption>
+            );
+          })}
         </NativeSelect>
       ) : kind === "textarea" ? (
         <Textarea

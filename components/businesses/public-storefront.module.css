@@ -1,0 +1,82 @@
+.cover {
+  max-height: 320px;
+}
+.back {
+  margin-bottom: 1.25rem;
+}
+.name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+}
+.name > svg {
+  flex: none;
+}
+.details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 19rem);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: start;
+}
+.details h2 {
+  font-size: 1.45rem;
+  margin: 0 0 1rem;
+}
+.story {
+  margin-bottom: 2.25rem;
+}
+.story p {
+  max-width: 70ch;
+  color: var(--muted);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+.dishes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 1rem;
+}
+.hours {
+  padding: 1.35rem;
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+}
+.hours h2 {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  font-size: 1.15rem;
+  margin-bottom: 0.25rem;
+}
+.hours p {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.hours dl {
+  margin-top: 0.8rem;
+  font-size: 0.91rem;
+}
+.hours dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.7rem;
+  padding: 0.4rem 0;
+}
+.hours dt {
+  text-transform: capitalize;
+}
+.hours dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.pickup {
+  margin-top: 2rem;
+  scroll-margin-top: 7rem;
+}
+@media (max-width: 760px) {
+  .details {
+    grid-template-columns: 1fr;
+  }
+}

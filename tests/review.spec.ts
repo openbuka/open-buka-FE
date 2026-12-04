@@ -87,7 +87,7 @@ test("search tolerates punctuation, preserves filters and sorting through reload
   page,
 }) => {
   await page.goto("/discover");
-  const input = page.getByRole("textbox", {
+  const input = page.getByRole("searchbox", {
     name: "Search food, restaurants, chefs or locations",
   });
   await input.pressSequentially("Mama T's");
@@ -140,13 +140,47 @@ test("saved-place empty search resets in place and malformed storage is recovere
     page.getByRole("button", { name: "Open bag, 3 items" }),
   ).toBeVisible();
   await page
-    .getByRole("textbox", {
+    .getByRole("searchbox", {
       name: "Search food, restaurants, chefs or locations",
     })
     .fill("nothinghere");
   await page.getByRole("button", { name: "Clear search and filters" }).click();
   await expect(page).toHaveURL(/\/saved$/);
   await expect(page.locator(".business-card:visible")).toHaveCount(1);
+});
+
+test("the sort label stays on one line beside its selector", async ({
+  page,
+}) => {
+  await page.goto("/saved");
+  const sort = page.getByRole("combobox", { name: "Sort results" });
+  await expect(sort).toBeVisible();
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    const layout = await sort.evaluate((select: HTMLSelectElement) => {
+      const label = select.labels![0];
+      const range = document.createRange();
+      range.selectNodeContents(label.firstChild!);
+      const lines = range.getClientRects();
+      const text = range.getBoundingClientRect();
+      const control = select.getBoundingClientRect();
+      return {
+        label: range.toString().trim(),
+        lines: lines.length,
+        beside:
+          text.right <= control.left &&
+          text.top < control.bottom &&
+          text.bottom > control.top,
+        fitsViewport: text.left >= 0 && control.right <= window.innerWidth,
+      };
+    });
+    expect(layout, `Sort control at ${width}px`).toEqual({
+      label: "Sort by",
+      lines: 1,
+      beside: true,
+      fitsViewport: true,
+    });
+  }
 });
 test("Enter advances onboarding, focuses next step and honours business type", async ({
   page,
@@ -196,14 +230,14 @@ test("cart maintains item order and prevents impossible cross-city checkout", as
     dialog.getByRole("button", { name: "Review demo order" }),
   ).toBeDisabled();
 });
-test("recommendation and homepage collections follow city selection", async ({
+test("recommendation and homepage collections follow state selection", async ({
   page,
 }) => {
   await page.goto("/surprise-me");
   await page.getByRole("button", { name: "Surprise me", exact: true }).click();
   await expect(page.locator(".recommendation")).toBeVisible();
   await page
-    .getByRole("combobox", { name: "Your city", exact: true })
+    .getByRole("combobox", { name: "Your state", exact: true })
     .selectOption("Lagos");
   await expect(page.locator(".recommendation")).toHaveCount(0);
   await page.getByRole("button", { name: "Surprise me", exact: true }).click();
@@ -250,7 +284,7 @@ test("drawers fit every width, keep close controls visible and pass accessibilit
       const navigation = page.getByRole("navigation", {
         name: "Mobile navigation",
       });
-      for (const name of ["Saved places", "Sign in", "For businesses"]) {
+      for (const name of ["Wishlist", "Sign in", "For businesses"]) {
         await expect(
           navigation.getByRole("link", { name, exact: true }),
         ).toBeVisible();

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PageHeading } from "@/components/ui/common";
 import { JoinForm } from "@/components/forms/forms";
 import { pageMetadata } from "@/lib/metadata";
@@ -24,9 +25,12 @@ export default function Page() {
             <li>Your contact details</li>
           </ul>
           <p className="preview-notice">
-            You’re trying the onboarding preview. You can prepare and download
-            an application; live registration is not connected yet.
+            You can prepare and download your application here, or open a vendor
+            workspace to add your menu, photos and opening hours.
           </p>
+          <Link href="/vendor/sign-up" className="text-link">
+            Create a vendor workspace
+          </Link>
         </div>
       </div>
       <div className="form-card">

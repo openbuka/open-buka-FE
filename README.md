@@ -1,10 +1,10 @@
 # OpenBuka
 
-A complete, responsive food-discovery frontend built with Next.js 16.4, React 19, TypeScript and Tailwind CSS 4. The visual foundations come from the supplied [OpenBuka Figma library](https://www.figma.com/design/kvmQID0dv8FKcvvWUTAR6V/openbuka?node-id=7-6).
+A responsive food-discovery frontend and vendor workspace built with Next.js 16.5, React 19, TypeScript and Tailwind CSS 4. The visual foundations come from the supplied [OpenBuka Figma library](https://www.figma.com/design/kvmQID0dv8FKcvvWUTAR6V/openbuka?node-id=7-6).
 
-Shared controls use [shadcn/ui](https://ui.shadcn.com/docs) with Radix primitives and Lucide icons. The components are owned locally in `components/ui`; their OpenBuka theme is in `app/components.css`. Selects use shadcn's Native Select with a custom inset chevron. Text inputs and selects use border changes for focus, without rings.
+Shared controls use shadcn/ui, Radix primitives and Lucide icons. Use `Input`, `SearchInput`, `NativeSelect` and `Textarea` from `components/ui` across the storefront and workspaces. Their field styling lives in `components/ui/form-controls.css`, including the 1px focus border and the dark navigation select. [shadcn/ui documentation](https://ui.shadcn.com/docs)
 
-Application, contact, guest, checkout, homepage search and meal-finder forms use React Hook Form with Zod resolvers. Shared schemas live in `lib/form-schemas.ts`, and `components/forms/form-control.tsx` connects shadcn fields to labels, validation messages and error focus. Form values remain local to this frontend preview.
+Application, contact, checkout, homepage search and meal-finder forms use React Hook Form with Zod resolvers. Shared schemas live in `lib/form-schemas.ts`, and `components/forms/form-control.tsx` connects shadcn fields to labels, validation messages and error focus.
 
 ## Run locally
 
@@ -14,6 +14,16 @@ npm run dev
 ```
 
 Visit http://localhost:3000. Use Node.js 22.13+ or 24 LTS.
+
+## Foodie email sign-in
+
+The public `/sign-in` page uses Supabase Auth. A patron enters their email, verifies the code from their inbox and returns to their wishlist. The public navigation then shows **My account**, where they can sign out. The wishlist and bag stay in the current browser.
+
+1. Enable the Email provider and new user sign-ups in your Supabase project. Use six-digit email OTPs. Include `{{ .Token }}` in the **Confirm signup** and **Magic Link** email templates so both new and returning patrons receive the code. [Passwordless email sign-in](https://supabase.com/docs/guides/auth/auth-email-passwordless)
+2. Configure the project's SMTP sender for delivery to patrons. [Supabase SMTP setup](https://supabase.com/docs/guides/auth/auth-smtp)
+3. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` on the Next.js server, in `.env.local` for local development, then restart the server. A legacy `SUPABASE_ANON_KEY` also works. Use HTTPS when deploying.
+
+The server verifies the code with Supabase and stores the resulting access token in an HTTP-only cookie for the lifetime of that token. Patrons can request a new code when their session expires.
 
 ## Verification
 
@@ -32,6 +42,24 @@ The browser suite covers search, URL-persisted filters, empty results, saved-pla
 `npm run format` formats the frontend and tests. `node scripts/review.mjs review` captures every route at 390px and 1440px, produces contact sheets and records overflow/broken-image checks in `/tmp/openbuka-review/review`. Set `REVIEW_URL` to inspect a production preview instead. Run one Playwright suite at a time so its trace output is not overwritten.
 
 `node scripts/performance.mjs` measures cold mobile page loads against a production preview on port 3001 (4× CPU slowdown, 10Mbps, 100ms latency), including paint timing, layout shift and transfer sizes. It writes the measurements to `/tmp/openbuka-review/performance.json`.
+
+## Vendor application
+
+New vendors can [sign up](http://localhost:3000/vendor/sign-up) by choosing a business type and role, entering a sample business name and verifying the demo email. [Returning vendors](http://localhost:3000/vendor/sign-in) start with the work email `vendor@example.test` and preview code `246810`. The demo account has management access at Wuse 2 and order desk access at Gwarinpa. Switch outlets from the dashboard header.
+
+In **Menu → Add dish** or **Edit dish**, vendors can upload a JPG, PNG or WebP up to 5 MB. In **Storefront**, a manager can set an outlet’s cover photo, story, state, neighbourhood and weekly hours, then publish its shareable page. Published kitchens and dishes appear in Discover and Food. Patrons can save favourites and place a pay-at-pickup order. Orders enter the outlet’s queue and reserve the requested portions. **Settings → Outlet status** controls whether an outlet accepts orders during its opening hours.
+
+In **Suppliers**, managers can register businesses that deliver ready-made food for resale or supply the kitchen with ingredients and other goods. In **Inventory**, managers and kitchen staff can enter opening stock, set reorder levels and record deliveries against a supplier. They record kitchen usage, waste and resale sales as stock movements. Each outlet keeps its own balances and history. Customer orders continue to reserve portions in **Menu**.
+
+Storefronts, menu photos, stock and pickup orders are stored in SQLite under `.openbuka/storefronts.sqlite`. Set `OPENBUKA_STOREFRONT_DB` to a file on a persistent writable volume when hosting this version. The shared preview login uses an HTTP-only device cookie to restore the vendor’s saved kitchens after a successful sign-in from the same browser. Customers can visit a published kitchen from other browsers. Deleting the vendor account removes its storefronts.
+
+The vendor sign-in preview runs in one Node.js process. The adapter in `lib/vendor-identity.ts` holds temporary sessions, memberships, outlet availability and order progress. Each outlet has its own queue. Management and order-desk staff can accept a ticket, mark it ready and complete the handoff. Sample tickets live in `lib/vendor-orders.ts`, with menu and sales examples in `components/vendor/dashboard-data.ts`. Server actions in `app/vendor/actions.ts` handle the forms and HTTP-only vendor cookies. Restarting the server clears preview sessions. When the vendor API is available, connect its verification, membership, session and order endpoints at the adapter.
+
+## Web application components
+
+The [workspace component library](http://localhost:3000/workspace) contains working desktop and mobile examples for four roles. Vendor order fulfilment, admin application review, foodie purchase history and supplier purchase orders use the same navigation, cards, table and feedback components. These previews use sample records and local state.
+
+Workspace components live in `components/workspace/`. Import field controls from `fields.tsx` and table, card, button, status, lifecycle and callout primitives from `records.tsx`. The [form fields](http://localhost:3000/workspace/fields), [actions and feedback](http://localhost:3000/workspace/components), and [tables and cards](http://localhost:3000/workspace/tables) views demonstrate their usage. The workspace layout loads their scoped styles and self-hosted Inter font. Use `WorkspacePeriodFilter` from `sales.tsx` for calendar presets and custom reporting ranges. The desktop shell follows the [vendor Figma dashboard](https://www.figma.com/design/kvmQID0dv8FKcvvWUTAR6V/openbuka?node-id=1315-1416). The [web component review sheet](https://www.figma.com/design/kvmQID0dv8FKcvvWUTAR6V/openbuka?node-id=2766-804) and [role table examples](https://www.figma.com/design/kvmQID0dv8FKcvvWUTAR6V/openbuka?node-id=2766-1096) live in the same file.
 
 ## Structure
 
@@ -61,6 +89,6 @@ The Food page lists individual dishes, including Ravins Place’s publicly pictu
 
 Search and filters run against the catalogue and remain in the URL through reloads and return navigation. Recommendations honour budget, mood, city, availability and the demo distance. Saved places and bag contents survive reloads on the same device. The bag supports multiple kitchens in one city, quantity changes, removal, pickup and estimated per-kitchen delivery charges, and a demo checkout. Closed kitchens and incompatible fulfilment options prevent checkout.
 
-No live authentication, order submission, payment processing, geolocation, support inbox or business registration service is connected. Guest access is a preview. Contact and onboarding forms produce downloads and do not transmit personal data. Replace the catalogue adapter and connect these services before accepting real customers.
+Foodie accounts use the email provider configured above. Published storefronts accept pickup orders. The sample catalogue checkout, online payment processing, geolocation, the support inbox and vendor authentication remain preview flows. Contact and onboarding forms produce local downloads.
 
 Set `NEXT_PUBLIC_SITE_URL` to the eventual origin for canonical and social URLs. Search indexing is off by default; set `NEXT_PUBLIC_INDEXABLE=true` only when real content and live service policies are ready. No fabricated business/review structured data is emitted.

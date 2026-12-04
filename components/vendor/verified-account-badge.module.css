@@ -1,0 +1,11 @@
+.badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  vertical-align: middle;
+  color: #176e4e;
+}
+
+.badge svg {
+  fill: #e2f4eb;
+}

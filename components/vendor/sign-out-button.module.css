@@ -1,0 +1,6 @@
+.button[data-slot="button"] {
+  --action: #141f3b;
+  --brand-dark: #263659;
+  min-height: 42px;
+  padding-inline: 16px;
+}

@@ -1,0 +1,133 @@
+import "server-only";
+import { vendorDatabase as db } from "./vendor-database";
+export { inVendorTransaction as inStorefrontTransaction } from "./vendor-database";
+import type { VendorWorkspace, VendorType } from "./vendor-auth-types";
+import type { VendorMenuItem } from "./vendor-menu";
+import type { VendorOrder } from "./vendor-orders";
+import type { StorefrontSettings } from "./vendor-storefront";
+
+export type StorefrontData = {
+  vendorId: string;
+  workspace: VendorWorkspace;
+  vendorType: VendorType;
+  settings: StorefrontSettings;
+  accepting: boolean;
+  verified: boolean;
+};
+export type OutletInventory = {
+  menu: VendorMenuItem[];
+  orders: VendorOrder[];
+  receipts: Map<string, string>;
+};
+
+export function storefrontsForOwner(owner: string): StorefrontData[] {
+  return db()
+    .prepare("SELECT info FROM storefronts WHERE owner = ?")
+    .all(owner)
+    .map((row) => JSON.parse(String(row.info)));
+}
+
+export function readStorefront(slug: string): StorefrontData | undefined {
+  const row = db()
+    .prepare("SELECT info FROM storefronts WHERE slug = ?")
+    .get(slug);
+  return row && JSON.parse(String(row.info));
+}
+
+export function readMenu(slug: string): VendorMenuItem[] | undefined {
+  const row = db()
+    .prepare("SELECT menu FROM storefronts WHERE slug = ?")
+    .get(slug);
+  return row && JSON.parse(String(row.menu));
+}
+
+export function readOrders(slug: string): VendorOrder[] | undefined {
+  const row = db()
+    .prepare("SELECT orders FROM storefronts WHERE slug = ?")
+    .get(slug);
+  return row && JSON.parse(String(row.orders));
+}
+
+export function readInventory(slug: string): OutletInventory | undefined {
+  const row = db()
+    .prepare("SELECT menu, orders, receipts FROM storefronts WHERE slug = ?")
+    .get(slug);
+  return (
+    row && {
+      menu: JSON.parse(String(row.menu)),
+      orders: JSON.parse(String(row.orders)),
+      receipts: new Map(JSON.parse(String(row.receipts))),
+    }
+  );
+}
+
+export function writeInventory(slug: string, inventory: OutletInventory) {
+  db()
+    .prepare(
+      "UPDATE storefronts SET menu = ?, orders = ?, receipts = ? WHERE slug = ?",
+    )
+    .run(
+      JSON.stringify(inventory.menu),
+      JSON.stringify(inventory.orders),
+      JSON.stringify([...inventory.receipts]),
+      slug,
+    );
+}
+
+export function saveStorefront(
+  owner: string,
+  data: StorefrontData,
+  initial: () => OutletInventory,
+) {
+  const slug = data.settings.slug;
+  if (readStorefront(slug)) {
+    updateStorefront(data);
+    return;
+  }
+  const inventory = initial();
+  db()
+    .prepare(
+      `INSERT INTO storefronts (slug, owner, workspace, published, info, menu, orders, receipts)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .run(
+      slug,
+      owner,
+      data.workspace.id,
+      Number(data.settings.published),
+      JSON.stringify(data),
+      JSON.stringify(inventory.menu),
+      JSON.stringify(inventory.orders),
+      JSON.stringify([...inventory.receipts]),
+    );
+}
+
+export function updateStorefront(data: StorefrontData) {
+  db()
+    .prepare("UPDATE storefronts SET info = ?, published = ? WHERE slug = ?")
+    .run(
+      JSON.stringify(data),
+      Number(data.settings.published),
+      data.settings.slug,
+    );
+}
+
+export function readPublicListings(
+  slug?: string,
+): { data: StorefrontData; menu: VendorMenuItem[] }[] {
+  const query = "SELECT info, menu FROM storefronts WHERE published = 1";
+  const rows =
+    slug === undefined
+      ? db().prepare(query).all()
+      : db()
+          .prepare(query + " AND slug = ?")
+          .all(slug);
+  return rows.map((row) => ({
+    data: JSON.parse(String(row.info)),
+    menu: JSON.parse(String(row.menu)),
+  }));
+}
+
+export function deleteStorefronts(owner: string) {
+  db().prepare("DELETE FROM storefronts WHERE owner = ?").run(owner);
+}

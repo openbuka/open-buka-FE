@@ -1,15 +1,13 @@
 import { DiscoveryPage } from "@/components/discovery/discovery-page";
 import { pageMetadata } from "@/lib/metadata";
-export const metadata = pageMetadata(
-  "Your saved places.",
-  "Keep the kitchens you’d like to come back to, all in one place. Saved on this device.",
-  "/saved",
-);
+const title = "Your wishlist.";
+const description = "Find the dishes and kitchens you’ve saved on this device.";
+export const metadata = pageMetadata(title, description, "/saved");
 export default function Page() {
   return (
     <DiscoveryPage
-      title="Your saved places."
-      description="Keep the kitchens you’d like to come back to, all in one place. Saved on this device."
+      title={title}
+      description={description}
       eyebrow="YOUR LITTLE BLACK BOOK"
       mode="saved"
     />

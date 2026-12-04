@@ -5,23 +5,37 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useApp } from "@/components/providers";
 import { businesses } from "@/data/catalog";
+import { stateLabel } from "@/lib/nigerian-states";
 import { SearchBar } from "./search-bar";
+import type { ReactNode } from "react";
 
-export function HeroSearch() {
+export function OpenKitchensLink({
+  published = {},
+}: {
+  published?: Record<string, number>;
+}) {
   const { city } = useApp();
-  const openCount = businesses.filter(
-    (business) => business.city === city && business.open,
-  ).length;
+  const openCount =
+    businesses.filter((business) => business.city === city && business.open)
+      .length + (published[city] ?? 0);
+  return (
+    <Link href={`/discover?city=${encodeURIComponent(city)}&open=true`}>
+      {openCount} {openCount === 1 ? "place" : "places"} open now in{" "}
+      {stateLabel(city)}
+    </Link>
+  );
+}
+
+export function HeroSearch({ openKitchens }: { openKitchens: ReactNode }) {
+  const { city } = useApp();
   const cityQuery = `city=${encodeURIComponent(city)}`;
 
   return (
     <div className="hero-search-content">
       <h2>What’s good around you?</h2>
-      <SearchBar hero />
+      <SearchBar />
       <div className="hero-search-status">
-        <Link href={`/discover?${cityQuery}&open=true`}>
-          {openCount} {openCount === 1 ? "place" : "places"} open now in {city}
-        </Link>
+        {openKitchens}
         <span className="hero-search-dot" aria-hidden="true">
           ·
         </span>

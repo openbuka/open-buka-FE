@@ -1,0 +1,254 @@
+.team {
+  container: team / inline-size;
+  min-width: 0;
+  padding-block-start: clamp(6px, 1vw, 14px);
+  --team-pad: clamp(16px, 2.2vw, 30px);
+}
+.team .directory {
+  overflow: hidden;
+  box-shadow: none;
+}
+.header,
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-inline: var(--team-pad);
+}
+.header {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding-block: 24px 20px;
+}
+.header h2 {
+  margin: 0;
+  width: fit-content;
+  font: inherit;
+  font-size: clamp(21px, 2cqi, 26px);
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+  font-weight: 650;
+}
+.outlet,
+.account {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ob-muted);
+  font: inherit;
+  font-size: 13px;
+}
+.outlet {
+  margin: 2px 0 0;
+  padding: 3px 0;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.outlet svg,
+.account svg {
+  flex-shrink: 0;
+}
+.outlet:hover,
+.account:hover {
+  color: var(--ob-accent);
+}
+.outlet:focus-visible,
+.account:focus-visible,
+.header h2:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.header .add {
+  --action: #d34303;
+  min-height: 42px;
+  padding-inline: 17px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.toolbar {
+  --field-height: 40px;
+  display: flex;
+  flex-wrap: wrap;
+  padding-block: 0 19px;
+}
+.search {
+  width: min(100%, 305px);
+}
+.filter {
+  width: 158px;
+}
+.count {
+  margin-inline-start: auto;
+  color: var(--ob-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.directory table {
+  min-width: 0;
+  width: 100%;
+}
+.directory thead th {
+  background: #f8f7f4;
+  font-size: 12px;
+  font-weight: 600;
+}
+.directory table :is(th, td):first-child {
+  padding-inline-start: var(--team-pad);
+}
+.directory table :is(th, td):last-child {
+  padding-inline-end: var(--team-pad);
+}
+.directory tbody th {
+  width: 48%;
+  min-width: 0;
+}
+.directory tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.identity,
+.name,
+.actions {
+  display: flex;
+  align-items: center;
+}
+.identity {
+  gap: 12px;
+}
+.avatar {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #f2efea;
+  color: #654d3d;
+  font-size: 13px;
+  font-weight: 650;
+}
+.details {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.name {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.name strong {
+  font-size: 14px;
+}
+.you {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: #f1f3f6;
+  color: #4c5669;
+  font-size: 11px;
+  font-weight: 550;
+}
+.email {
+  display: block;
+  margin-top: 3px;
+  color: var(--ob-muted);
+  font-weight: 400;
+  font-size: 13px;
+}
+.mobileRole {
+  display: none;
+}
+.directory .actionsColumn {
+  text-align: end;
+}
+.actions {
+  justify-content: flex-end;
+  gap: 4px;
+}
+.actions button,
+.account {
+  min-height: 36px;
+  padding-inline: 9px;
+  color: var(--vd-muted);
+  white-space: nowrap;
+}
+.actions .remove:hover {
+  color: #993f2b;
+  background: #fff3ef;
+}
+.account {
+  color: var(--vd-muted);
+  font-weight: 550;
+}
+.empty {
+  padding: 30px 16px;
+  border-top: 1px solid var(--card-border);
+  text-align: center;
+}
+.empty p {
+  margin: 0 0 8px;
+}
+.feedback {
+  font-size: 13px;
+  color: #255f44;
+  margin: 10px 0 0;
+}
+.feedback:empty {
+  margin: 0;
+}
+
+@container team (max-width: 660px) {
+  .toolbar {
+    gap: 8px;
+  }
+  .search {
+    flex: 1 1 180px;
+  }
+  .filter {
+    width: 146px;
+  }
+  .count {
+    margin-inline-start: 0;
+  }
+  .actions button span,
+  .account span {
+    display: none;
+  }
+  .actions button,
+  .account {
+    justify-content: center;
+    width: 34px;
+    padding-inline: 0;
+  }
+  .directory tbody th {
+    width: auto;
+  }
+}
+@container team (max-width: 470px) {
+  .header {
+    gap: 12px;
+    padding-block: 18px;
+  }
+  .search {
+    flex-basis: 100%;
+  }
+  .count {
+    margin-inline-start: auto;
+  }
+  .directory .roleColumn {
+    display: none;
+  }
+  .mobileRole {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 550;
+  }
+  .avatar {
+    display: none;
+  }
+  .directory tbody :is(th, td) {
+    padding-inline: 4px;
+  }
+  .directory .actionsColumn {
+    width: 1%;
+  }
+}

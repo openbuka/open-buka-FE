@@ -18,6 +18,13 @@
   --blue: #2b5dab;
   --warning: #9a650f;
   --error: #7c1b1b;
+  --field-border: #d7d9dc;
+  --field-hover-border: #a9adb3;
+  --field-focus-border: #974e32;
+  --field-error-border: #ac4242;
+  --field-error-focus-border: var(--error);
+  --card-border: #e8e9eb;
+  --card-shadow: 0 2px 8px rgb(24 31 46 / 3.5%);
   --radius: 12px;
   --background: #fff;
   --foreground: var(--ink);
@@ -29,8 +36,9 @@
   --accent-foreground: var(--ink);
   --muted-foreground: var(--muted);
   --destructive: var(--error);
-  --input: #cbc8be;
-  --ring: var(--brand-dark);
+  --input: var(--field-border);
+  --ring: #707782;
+  --ring-on-dark: #c8cdd4;
   --card: #fff;
   --card-foreground: var(--ink);
 }
@@ -156,12 +164,19 @@ select {
 }
 button:focus-visible,
 a:focus-visible,
-select:focus-visible,
-input:focus-visible,
-textarea:focus-visible,
 summary:focus-visible {
-  outline: 3px solid var(--blue);
-  outline-offset: 4px;
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  :root {
+    --ring: Highlight;
+    --ring-on-dark: Highlight;
+    --field-focus-border: Highlight;
+    --field-error-border: MarkText;
+    --field-error-focus-border: Highlight;
+    --card-border: CanvasText;
+  }
 }
 .sr-only {
   position: absolute;
@@ -368,12 +383,6 @@ summary:focus-visible {
   font-size: 14px;
   margin-right: 10px;
 }
-.location-control select {
-  border: 0;
-  background: transparent;
-  min-height: 40px;
-  padding-right: 4px;
-}
 .cart-button {
   position: relative;
 }
@@ -554,66 +563,6 @@ summary:focus-visible {
 .discovery-strip-title p {
   font-size: 14px;
 }
-.search-bar {
-  display: flex;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 7px;
-  gap: 8px;
-  align-items: center;
-  box-shadow: 0 3px 10px #12172a03;
-}
-.search-location {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 204px;
-  padding: 0 19px;
-  border-right: 1px solid var(--border);
-}
-.search-location > svg {
-  color: var(--brand-hover);
-}
-.search-location > div {
-  display: flex;
-  flex-direction: column;
-}
-.search-location span {
-  font-size: 14px;
-  letter-spacing: 0.12em;
-  color: var(--muted);
-}
-.search-location select {
-  font-size: 14px;
-  min-height: 25px;
-  border: 0;
-  background: transparent;
-  width: 115px;
-  font-weight: 500;
-}
-.search-input {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0 12px;
-  flex: 1;
-  min-width: 0;
-}
-.search-input svg {
-  color: var(--muted);
-}
-.search-input input {
-  border: 0;
-  outline: none;
-  width: 100%;
-  height: 46px;
-  background: transparent;
-  font-size: 14px;
-}
-.search-bar .button {
-  gap: 20px;
-  font-size: 14px;
-}
 .search-suggestions {
   display: flex;
   gap: 16px;
@@ -723,8 +672,9 @@ summary:focus-visible {
   background: #fff;
   color: var(--ink);
 }
-.save-button.saved {
-  color: var(--brand-hover);
+.wishlist-heart-saved {
+  color: var(--brand);
+  fill: currentColor;
 }
 .image-badge {
   position: absolute;
@@ -1271,7 +1221,7 @@ summary:focus-visible {
   flex-direction: column;
   gap: 9px;
 }
-.footer-group h3 {
+.footer-group h2 {
   font-size: 14px;
   margin-bottom: 10px;
   letter-spacing: 0;
@@ -1480,9 +1430,6 @@ summary:focus-visible {
   font-size: 14px;
   padding: 8px 0;
 }
-.fulfilment input {
-  accent-color: var(--brand);
-}
 .stack-form {
   display: grid;
   gap: 20px;
@@ -1495,36 +1442,11 @@ summary:focus-visible {
   font-size: 14px;
   font-weight: 500;
 }
-.stack-form input,
-.stack-form select,
-.stack-form textarea,
-.field input,
-.field select,
-.field textarea {
-  min-height: 48px;
-  width: 100%;
-  padding: 12px 14px;
-  border: 1px solid #c9c4b6;
-  background: white;
-  border-radius: 6px;
-  font-size: 14px;
-  font-weight: 400;
-  color: var(--ink);
-}
-.stack-form textarea {
-  min-height: 120px;
-  resize: vertical;
-}
 .stack-form .checkbox-label {
   flex-direction: row;
   align-items: start;
   font-size: 14px;
   font-weight: 400;
-}
-.checkbox-label input {
-  min-height: auto;
-  width: auto;
-  margin-top: 4px;
 }
 .page-heading {
   padding: 57px 0 37px;
@@ -1558,24 +1480,6 @@ summary:focus-visible {
   align-items: center;
   gap: 12px;
   margin-bottom: 23px;
-}
-.discovery-search {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  border: 1px solid var(--border);
-  padding: 0 15px;
-  flex: 1;
-  border-radius: 7px;
-  background: white;
-}
-.discovery-search input {
-  min-width: 0;
-  width: 100%;
-  height: 50px;
-  border: 0;
-  outline: 0;
-  background: transparent;
 }
 .filter-toggle {
   background: white;
@@ -1629,11 +1533,6 @@ summary:focus-visible {
   align-items: center;
   gap: 9px;
 }
-.results-heading select {
-  border: 0;
-  background: transparent;
-  min-height: 40px;
-}
 .discovery-results {
   row-gap: 36px;
 }
@@ -1652,11 +1551,6 @@ summary:focus-visible {
   gap: 8px;
   font-size: 14px;
   min-height: 32px;
-}
-.filter-checks input {
-  accent-color: var(--brand);
-  width: 17px;
-  height: 17px;
 }
 .filter-actions {
   display: flex;
@@ -1783,7 +1677,7 @@ summary:focus-visible {
   gap: 20px;
 }
 .food-card {
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: 10px;
   overflow: hidden;
 }
@@ -1989,7 +1883,7 @@ summary:focus-visible {
 }
 .form-card {
   padding: 35px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: 12px;
   background: var(--cream-50);
 }
@@ -2035,7 +1929,7 @@ summary:focus-visible {
   font-size: 21px;
   margin: 25px 0 15px;
 }
-.prose ul {
+.prose ul:not([class]) {
   padding-left: 22px;
   list-style: disc;
   color: var(--muted);
@@ -2318,18 +2212,6 @@ summary:focus-visible {
   .photo-caption .eyebrow {
     font-size: 14px;
   }
-  .search-location {
-    min-width: 165px;
-    padding-inline: 12px;
-  }
-  .search-bar .button {
-    font-size: 14px;
-    padding-inline: 15px;
-    gap: 12px;
-  }
-  .search-input input {
-    font-size: 14px;
-  }
   .business-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 30px 24px;
@@ -2533,9 +2415,6 @@ summary:focus-visible {
     font-size: 14px;
     gap: 2px;
   }
-  .location-control select {
-    max-width: 75px;
-  }
   .location-control > svg {
     width: 14px;
   }
@@ -2607,45 +2486,6 @@ summary:focus-visible {
   .discovery-strip-title p {
     font-size: 14px;
     margin-top: 8px;
-  }
-  .search-bar {
-    display: grid;
-    grid-template-columns: 135px 1fr;
-    padding: 10px;
-    gap: 8px;
-  }
-  .search-location {
-    min-width: 0;
-    padding: 0 10px 0 2px;
-    gap: 6px;
-  }
-  .search-location span {
-    font-size: 14px;
-  }
-  .search-location select {
-    width: 85px;
-    font-size: 14px;
-  }
-  .search-location svg {
-    width: 17px;
-  }
-  .search-input {
-    padding: 0 4px;
-    gap: 7px;
-  }
-  .search-input svg {
-    display: none;
-  }
-  .search-input input {
-    font-size: 14px;
-    height: 46px;
-  }
-  .search-bar > .button {
-    grid-column: 1/-1;
-    width: 100%;
-    min-height: 44px;
-    font-size: 14px;
-    justify-content: space-between;
   }
   .search-suggestions {
     font-size: 14px;
@@ -3009,7 +2849,7 @@ summary:focus-visible {
     margin-top: 17px;
     font-size: 14px;
   }
-  .footer-group h3 {
+  .footer-group h2 {
     font-size: 14px;
   }
   .footer-group a {
@@ -3056,16 +2896,6 @@ summary:focus-visible {
   .discovery-toolbar {
     gap: 9px;
   }
-  .discovery-search {
-    padding: 0 11px;
-    gap: 8px;
-  }
-  .discovery-search input {
-    font-size: 14px;
-  }
-  .discovery-search svg {
-    width: 17px;
-  }
   .filter-toggle {
     padding-inline: 12px;
     gap: 7px;
@@ -3080,9 +2910,6 @@ summary:focus-visible {
   }
   .results-heading label {
     gap: 3px;
-  }
-  .results-heading select {
-    max-width: 120px;
   }
   .filter-chips {
     gap: 7px;
@@ -3437,21 +3264,6 @@ summary:focus-visible {
   }
   .final-cta h2 {
     font-size: 31px;
-  }
-  .search-bar {
-    grid-template-columns: 117px 1fr;
-  }
-  .search-location span {
-    font-size: 14px;
-  }
-  .search-location select {
-    width: 72px;
-  }
-  .search-input input {
-    font-size: 14px;
-  }
-  .discovery-search input {
-    font-size: 14px;
   }
   .filter-toggle {
     padding-inline: 9px;

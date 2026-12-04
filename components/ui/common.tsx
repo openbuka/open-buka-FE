@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Compass, Star } from "lucide-react";
+import { ArrowUpRight, Compass, Star, Utensils } from "lucide-react";
 import { imagePath } from "@/data/catalog";
 import type { ReactNode } from "react";
 export function Photo({
@@ -16,14 +16,25 @@ export function Photo({
   sizes?: string;
   priority?: boolean;
 }) {
+  if (!name)
+    return (
+      <div
+        className={`photo grid place-items-center bg-stone-100 text-stone-400 ${className}`}
+        aria-hidden="true"
+      >
+        <Utensils size={28} strokeWidth={1.3} />
+      </div>
+    );
+  const uploaded = name.startsWith("/business/");
   return (
     <div className={`photo ${className}`}>
       <Image
-        src={imagePath(name)}
+        src={uploaded ? name : imagePath(name)}
         alt={alt}
         fill
         sizes={sizes}
         preload={priority}
+        unoptimized={uploaded}
         style={{ objectFit: "cover" }}
       />
     </div>

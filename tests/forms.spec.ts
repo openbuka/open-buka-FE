@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 
 test("application rejects malformed values, focuses errors and keeps step data", async ({
@@ -19,8 +20,11 @@ test("application rejects malformed values, focuses errors and keeps step data",
     .getByRole("textbox", { name: "Business name", exact: true })
     .fill("  Nneka’s Kitchen  ");
   await page
+    .getByRole("combobox", { name: "State", exact: true })
+    .selectOption("Enugu");
+  await page
     .getByRole("textbox", { name: "Neighbourhood", exact: true })
-    .fill("Wuse");
+    .fill("Independence Layout");
   await page
     .getByRole("textbox", {
       name: "What makes your food special?",
@@ -63,12 +67,19 @@ test("application rejects malformed values, focuses errors and keeps step data",
         .analyze()
     ).violations,
   ).toEqual([]);
+  await page.setViewportSize({ width: 320, height: 800 });
   await page
     .getByRole("textbox", { name: "Email address", exact: true })
     .fill("nneka@example.com");
-  await page
-    .getByRole("textbox", { name: "Phone number", exact: true })
-    .fill("+234 801 234 5678");
+  const country = page.getByRole("combobox", { name: "Country calling code" });
+  const phone = page.getByRole("textbox", {
+    name: "Phone number",
+    exact: true,
+  });
+  const phoneBox = await phone.boundingBox();
+  expect(phoneBox!.x + phoneBox!.width).toBeLessThanOrEqual(320);
+  await country.selectOption("GH");
+  await phone.fill("0244 123 456");
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Back to your kitchen" }).click();
   await expect(
@@ -78,15 +89,26 @@ test("application rejects malformed values, focuses errors and keeps step data",
   await expect(
     page.getByRole("textbox", { name: "Email address", exact: true }),
   ).toHaveValue("nneka@example.com");
+  await expect(country).toHaveValue("GH");
+  await expect(phone).toHaveValue("0244 123 456");
   await page
     .getByRole("button", { name: "Create my application preview" })
     .click();
   await expect(
     page.getByRole("heading", { name: "A good start for Nneka’s Kitchen." }),
   ).toBeVisible();
+  const downloaded = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download application" }).click();
+  const path = await (await downloaded).path();
+  if (!path)
+    throw new Error("The business application download has no local file");
+  expect(JSON.parse(await readFile(path, "utf8"))).toMatchObject({
+    city: "Enugu",
+    phone: "+233244123456",
+  });
 });
 
-test("contact and guest forms validate before accepting values", async ({
+test("contact and foodie sign-in forms validate before accepting values", async ({
   page,
 }) => {
   await page.goto("/contact");
@@ -120,20 +142,19 @@ test("contact and guest forms validate before accepting values", async ({
     page.getByRole("heading", { name: "Your message is ready." }),
   ).toBeVisible();
   await page.goto("/sign-in");
-  await page
-    .getByRole("textbox", { name: "What should we call you?", exact: true })
-    .fill("   ");
-  await page.getByRole("button", { name: "Continue as a demo guest" }).click();
-  await expect(
-    page.getByText("Enter your first name.", { exact: true }),
-  ).toBeVisible();
-  await page
-    .getByRole("textbox", { name: "What should we call you?", exact: true })
-    .fill("  Nneka  ");
-  await page.getByRole("button", { name: "Continue as a demo guest" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Make yourself at home, Nneka." }),
-  ).toBeVisible();
+  const email = page.getByRole("textbox", {
+    name: "Email address",
+    exact: true,
+  });
+  await email.fill("not-an-email");
+  await page.getByRole("button", { name: "Send sign-in code" }).click();
+  await expect(email).toHaveAttribute("aria-invalid", "true");
+  await expect(email).toHaveAccessibleDescription(
+    "Enter a valid email address.",
+  );
+  await expect(page.getByRole("textbox", { name: "Sign-in code" })).toHaveCount(
+    0,
+  );
 });
 
 test("checkout requires a delivery address and allows switching back to pickup", async ({

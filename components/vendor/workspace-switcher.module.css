@@ -1,0 +1,109 @@
+.menu {
+  width: min(320px, calc(100vw - 24px));
+  max-height: var(--radix-popover-content-available-height);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  background: white;
+  color: #17233e;
+  box-shadow: 0 8px 24px rgb(16 30 60 / 10%);
+  font:
+    400 14px/1.45 "OpenBuka Inter",
+    system-ui,
+    sans-serif;
+}
+.heading {
+  margin: 0;
+  padding: 8px 10px;
+  color: #4d5c76;
+  font-size: 12px;
+  font-weight: 600;
+}
+.options {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.option,
+.footer a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.option:hover,
+.footer a:hover {
+  background: #f3f5f8;
+}
+.option[aria-current] {
+  background: #fbf3ed;
+}
+.option:focus-visible,
+.footer a:focus-visible {
+  outline: 1px solid var(--ring);
+  outline-offset: -1px;
+}
+.store {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #f0f2f6;
+  color: #536480;
+}
+.option[aria-current] .store {
+  background: #f6e4d7;
+  color: #994416;
+}
+.details {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.details strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.details span,
+.message {
+  color: #52617a;
+  font-size: 12px;
+}
+.check {
+  flex: none;
+  color: #994416;
+}
+.message {
+  margin: 0;
+  padding: 8px 10px;
+}
+.message[role="alert"] {
+  color: #9e3425;
+}
+.footer {
+  margin-top: 5px;
+  border-top: 1px solid #e8ebf0;
+  padding-top: 4px;
+}
+.footer a {
+  color: #384a66;
+  font-size: 13px;
+  font-weight: 550;
+  text-decoration: none;
+}

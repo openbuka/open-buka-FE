@@ -1,0 +1,76 @@
+.ob-calendar.rdp-root {
+  --rdp-accent-color: var(--brand-hover);
+  --rdp-accent-background-color: var(--brand-tint);
+  --rdp-day-width: min(36px, calc((100vw - 64px) / 7));
+  --rdp-day-height: 36px;
+  --rdp-day_button-height: var(--rdp-day-height);
+  --rdp-day_button-width: var(--rdp-day-width);
+  --rdp-day_button-border: 1px solid transparent;
+  --rdp-day_button-border-radius: 7px;
+  --rdp-selected-border: var(--rdp-day_button-border);
+  --rdp-nav-height: 36px;
+  --rdp-nav_button-width: 32px;
+  --rdp-outside-opacity: 1;
+  --rdp-weekday-opacity: 1;
+  width: fit-content;
+  max-width: 100%;
+  color: var(--ink);
+  font:
+    400 14px/1.4 "OpenBuka Inter",
+    system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.ob-calendar .rdp-month_caption {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.ob-calendar .rdp-chevron {
+  fill: none;
+}
+
+.ob-calendar .rdp-weekday,
+.ob-calendar .rdp-outside {
+  color: var(--muted);
+}
+
+.ob-calendar .rdp-selected {
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.ob-calendar .rdp-selected:not(.rdp-range_middle) .rdp-day_button {
+  background: var(--rdp-accent-color);
+  color: white;
+}
+
+.ob-calendar .rdp-today:not(.rdp-selected):not(.rdp-outside) .rdp-day_button {
+  background: var(--brand-tint);
+  color: var(--brand-dark);
+  font-weight: 650;
+}
+
+.ob-calendar button:is(.rdp-button_previous, .rdp-button_next) {
+  height: 32px;
+  margin-block: 2px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+}
+
+.ob-calendar button:where(:not(:disabled, [aria-disabled="true"])):hover {
+  border: 1px solid var(--field-hover-border);
+}
+
+.ob-calendar button:focus-visible {
+  position: relative;
+  z-index: 1;
+  border: 1px solid var(--ring);
+  outline: none;
+  box-shadow: none;
+}
+
+.ob-calendar .rdp-selected:not(.rdp-range_middle) button:focus-visible {
+  border-color: var(--ink);
+}

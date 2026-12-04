@@ -1,0 +1,62 @@
+.overlay {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  background: rgb(17 23 43 / 42%);
+}
+
+.dialog {
+  position: fixed;
+  z-index: 101;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: min(440px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: clamp(20px, 4vw, 28px);
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  background: white;
+  box-shadow: 0 16px 56px rgb(17 23 43 / 14%);
+}
+
+.title {
+  margin: 0;
+  font: inherit;
+  font-size: 22px;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.description {
+  margin: 6px 0 0;
+  color: var(--ob-muted);
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+.fields {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+  margin: 22px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.error {
+  margin: 14px 0 0;
+  color: var(--error);
+  font-size: 13px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 24px;
+}

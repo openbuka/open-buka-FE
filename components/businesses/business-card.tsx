@@ -1,10 +1,9 @@
 "use client";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { SaveButton } from "@/components/discovery/save-button";
 import Link from "next/link";
-import { ArrowUpRight, Heart, BadgeCheck, MapPin } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, MapPin } from "lucide-react";
 import { ShareButton } from "./share-button";
-import { useApp } from "@/components/providers";
 import { Photo, Rating } from "@/components/ui/common";
 import { naira, startingPrice } from "@/data/catalog";
 import type { Business } from "@/types";
@@ -17,19 +16,20 @@ export function BusinessCard({
   editorial?: boolean;
   layout?: "standard" | "feature";
 }) {
-  const { saved, toggleSave } = useApp();
-  const isSaved = saved.includes(b.id);
   const price = startingPrice(b);
   const content = (
     <>
       <div className="business-card-title">
-        <h3>
+        <h3 aria-label={b.published ? b.name : undefined}>
           <Link href={`/business/${b.slug}`}>{b.name}</Link>
           {b.verified && (
             <BadgeCheck
               size={16}
               className="verified"
-              aria-label="Demo verified business"
+              role="img"
+              aria-label={
+                b.published ? "Verified business" : "Demo verified business"
+              }
             />
           )}
         </h3>
@@ -103,15 +103,7 @@ export function BusinessCard({
               {b.isNew ? "Just added" : "OpenBuka pick"}
             </span>
           )}
-          <Button
-            variant="plain"
-            className={`save-button ${isSaved ? "saved" : ""}`}
-            aria-label={`${isSaved ? "Unsave" : "Save"} ${b.name}`}
-            aria-pressed={isSaved}
-            onClick={() => toggleSave(b.id)}
-          >
-            <Heart size={18} fill={isSaved ? "currentColor" : "none"} />
-          </Button>
+          <SaveButton saveKey={b.id} name={b.name} />
         </div>
         {layout === "feature" ? (
           <div className="feature-card-content">{content}</div>

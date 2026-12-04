@@ -1,0 +1,132 @@
+.ob-status-page {
+  container: status-page / inline-size;
+  --status-accent: #9a421c;
+  --status-paper: #fbf6ed;
+  background: var(--status-paper);
+  color: var(--ink);
+}
+
+.ob-status-page[data-status="401"] {
+  --status-accent: #335342;
+  --status-paper: #f4f4eb;
+}
+
+.ob-status-spread {
+  width: min(1216px, calc(100% - 96px));
+  min-height: min(700px, calc(100svh - 76px));
+  margin-inline: auto;
+  padding-block: clamp(48px, 6vw, 86px);
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  align-items: center;
+  gap: clamp(36px, 6vw, 96px);
+}
+
+.ob-status-copy {
+  min-width: 0;
+}
+
+.ob-status-code {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: clamp(24px, 3vw, 42px);
+  font-size: 12px;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--status-accent);
+}
+
+.ob-status-code span {
+  padding: 3px 11px 3px 0;
+  border-right: 1px solid currentColor;
+  font-variant-numeric: tabular-nums;
+}
+
+.ob-status-copy h1 {
+  font-size: clamp(54px, 6.35cqw, 92px);
+  font-weight: 500;
+  line-height: 0.99;
+  letter-spacing: -0.065em;
+}
+
+.ob-status-copy h1 span {
+  display: block;
+  color: var(--status-accent);
+}
+
+.ob-status-description {
+  max-width: 39ch;
+  margin-block: 24px 0;
+  color: var(--body);
+  font-size: clamp(16px, 1.35vw, 19px);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.ob-status-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  margin-top: 32px;
+}
+
+.ob-status-actions .text-link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: #99978f;
+  text-underline-offset: 5px;
+}
+
+.ob-status-actions .text-link:hover {
+  text-decoration-color: currentColor;
+}
+
+.ob-status-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.11;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--cream-200);
+}
+
+.ob-status-photo img {
+  object-fit: cover;
+}
+
+@container status-page (max-width: 900px) {
+  .ob-status-spread {
+    width: calc(100% - 56px);
+    gap: 32px;
+  }
+}
+
+@container status-page (max-width: 719px) {
+  .ob-status-spread {
+    width: min(540px, calc(100% - 40px));
+    min-height: auto;
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 44px 28px;
+  }
+
+  .ob-status-code {
+    margin-bottom: 21px;
+  }
+  .ob-status-copy h1 {
+    font-size: clamp(48px, 10.3cqw, 64px);
+  }
+  .ob-status-description {
+    margin-top: 18px;
+  }
+  .ob-status-actions {
+    margin-top: 24px;
+    gap: 8px 20px;
+  }
+  .ob-status-photo {
+    aspect-ratio: 1.65;
+  }
+}

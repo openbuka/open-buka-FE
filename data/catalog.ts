@@ -5,7 +5,6 @@ import type { Business, DiscoveryFood, Food, Story } from "@/types";
 
 // Unless a source-backed listing is attached, businesses and their metrics are demo data.
 // Replace this module with your API repository when the service is connected.
-export const locations = ["Abuja", "Lagos"] as const;
 export const categories = [
   { name: "Local", image: "egusi", note: "A taste of home" },
   { name: "Jollof", image: "jollof", note: "Always a good idea" },
@@ -537,9 +536,13 @@ const demoFoods: Food[] = Object.entries(menu).flatMap(([businessId, items]) =>
 export const foods: Food[] = [...ravinsFoods, ...demoFoods];
 export const discoveryFoods: DiscoveryFood[] = foods;
 export const startingPrice = (business: Business) =>
-  Math.min(
-    ...foods.filter((f) => f.businessId === business.id).map((f) => f.price),
-  );
+  business.published
+    ? (business.price ?? Infinity)
+    : Math.min(
+        ...foods
+          .filter((f) => f.businessId === business.id)
+          .map((f) => f.price),
+      );
 export const chefs = [
   {
     name: "Toyin Adeyemi",

@@ -1,0 +1,166 @@
+.ob-field[data-slot="field"] {
+  display: grid;
+  gap: 7px;
+  align-content: start;
+  min-width: 0;
+  color: var(--ob-ink, var(--ink));
+}
+
+.ob-field .ob-field-label {
+  display: flex;
+  gap: 4px;
+  align-items: baseline;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ob-ink, var(--ink));
+}
+
+.ob-field-required {
+  color: var(--brand-dark);
+  font-weight: 500;
+}
+
+.ob-field-control {
+  position: relative;
+  min-width: 0;
+}
+
+.ob-field-control .ob-date-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: start;
+}
+
+.ob-date-trigger[data-empty="true"],
+.ob-date-trigger svg {
+  color: var(--field-muted, var(--muted));
+}
+
+.ob-date-popover {
+  width: fit-content;
+  max-height: var(--radix-popover-content-available-height);
+  overflow-y: auto;
+  padding: 12px;
+  border: 1px solid var(--card-border);
+}
+
+.ob-date-clear {
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+.ob-date-validity {
+  margin: 6px 0 0;
+  color: var(--error);
+  font-size: 12px;
+}
+
+.ob-field[data-valid="true"] {
+  --field-border: color-mix(in srgb, var(--green) 40%, white);
+}
+
+.ob-field-control[data-action="true"] > input {
+  padding-right: 46px;
+}
+
+.ob-field-reveal {
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  transform: translateY(-50%);
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--field-muted, var(--muted));
+}
+
+.ob-field-reveal:focus-visible {
+  border-color: var(--ring);
+  outline: none;
+  box-shadow: none;
+}
+
+.ob-field-reveal:hover:enabled {
+  background: var(--cream-100);
+  color: var(--ob-ink, var(--ink));
+}
+
+.ob-field-hint,
+.ob-field-feedback,
+.ob-field-example-status {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.ob-field-hint {
+  color: var(--ob-muted, var(--muted));
+}
+
+.ob-field-feedback {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  color: var(--green);
+}
+
+.ob-field-feedback svg {
+  flex: none;
+  align-self: flex-start;
+  margin-top: 2px;
+}
+
+.ob-field[data-invalid="true"] .ob-field-feedback {
+  color: var(--error);
+}
+
+.ob-field-example {
+  container-type: inline-size;
+  max-width: 920px;
+  padding: clamp(16px, 2.5vw, 28px);
+}
+
+.ob-field-example-title {
+  margin: 0 0 22px;
+  color: var(--ob-ink, var(--ink));
+  font:
+    600 20px/1.25 var(--font-space),
+    sans-serif;
+  letter-spacing: -0.035em;
+}
+
+.ob-field-example-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 24px;
+}
+
+.ob-field-example-notes {
+  grid-column: 1 / -1;
+}
+
+.ob-field-example-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.ob-field-example-status {
+  color: var(--green);
+}
+
+@container (max-width: 480px) {
+  .ob-field-example-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}

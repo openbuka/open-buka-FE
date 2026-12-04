@@ -1,14 +1,14 @@
+import { PageLoader } from "@/components/layout/page-loader";
+
 export function DiscoveryLoading() {
   return (
-    <div
-      role="status"
-      aria-label="Loading places"
-      className="discovery-loading"
-    >
-      <span className="sr-only">Finding places in your city…</span>
+    <div className="discovery-loading">
+      <PageLoader compact label="Finding places near you…" />
       <div aria-hidden="true">
-        <div className="skeleton" style={{ height: 52, marginBottom: 23 }} />
-        <div className="skeleton" style={{ height: 44, marginBottom: 24 }} />
+        <div
+          className="skeleton"
+          style={{ height: 44, marginBlock: "23px 24px" }}
+        />
         <div
           className="skeleton"
           style={{ height: 40, width: "45%", marginBottom: 25 }}

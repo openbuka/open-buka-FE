@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { io } from "next/cache";
+import { listPublishedStorefronts } from "@/lib/vendor-identity";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -10,8 +13,13 @@ import { stories } from "@/data/catalog";
 import { Photo, SectionHeading } from "@/components/ui/common";
 import { CityCollection } from "@/components/businesses/city-collection";
 import { CategoryGrid } from "@/components/discovery/category-grid";
-import { HeroActions, HeroSearch } from "@/components/discovery/hero-search";
+import {
+  HeroActions,
+  HeroSearch,
+  OpenKitchensLink,
+} from "@/components/discovery/hero-search";
 import { KitchenSlider } from "@/components/discovery/kitchen-slider";
+import { HeroExperience } from "@/components/discovery/hero-experience";
 import { SurpriseMe } from "@/components/discovery/surprise-me";
 import { StoryCard } from "@/components/stories/story-card";
 import { AppDownloads } from "@/components/marketing/app-downloads";
@@ -22,31 +30,71 @@ export const metadata = pageMetadata(
   "Discover food, chefs and food businesses worth knowing. Find your next favourite with OpenBuka.",
   "/",
 );
+async function OpenKitchens() {
+  await io();
+  const openByState: Record<string, number> = {};
+  for (const kitchen of listPublishedStorefronts()) {
+    if (kitchen.open)
+      openByState[kitchen.city] = (openByState[kitchen.city] ?? 0) + 1;
+  }
+  return <OpenKitchensLink published={openByState} />;
+}
+
 export default function Home() {
   return (
     <ScrollReveal>
-      <section className="hero">
+      <HeroExperience>
         <div className="container hero-grid">
           <div className="hero-copy">
+            <p className="hero-kicker" data-hero-enter>
+              <Compass size={15} aria-hidden="true" />
+              Good food. Great finds.
+            </p>
             <h1>
-              Find your next
-              <br />
-              <span>favourite.</span>
+              <span className="hero-title-line" data-hero-enter>
+                Find your next
+              </span>{" "}
+              <span className="hero-title-line hero-favourite" data-hero-enter>
+                favourite.
+                <svg
+                  className="hero-underline"
+                  viewBox="0 0 330 18"
+                  fill="none"
+                  aria-hidden="true"
+                  preserveAspectRatio="none"
+                >
+                  <path
+                    d="M3 12C82 2 205 2 326 8M34 16C126 9 230 9 298 13"
+                    pathLength="1"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </span>
             </h1>
-            <p className="hero-description">
+            <p className="hero-description" data-hero-enter>
               Restaurants, home kitchens and neighbourhood favourites. Good food
               is closer than you think.
             </p>
             <HeroActions />
           </div>
-          <KitchenSlider />
+          <div className="hero-scene">
+            <KitchenSlider />
+          </div>
         </div>
         <section className="hero-search-shelf" aria-label="Find food near you">
           <div className="container">
-            <HeroSearch />
+            <HeroSearch
+              openKitchens={
+                <Suspense fallback={<OpenKitchensLink />}>
+                  <OpenKitchens />
+                </Suspense>
+              }
+            />
           </div>
         </section>
-      </section>
+      </HeroExperience>
       <section className="section container">
         <SectionHeading
           title="What sounds good?"
@@ -159,7 +207,7 @@ export default function Home() {
               get to know your story and come back for more.
             </p>
             <div className="button-row">
-              <Link href="/business/join" className="button">
+              <Link href="/vendor/sign-up" className="button">
                 Join OpenBuka
                 <ArrowUpRight size={18} />
               </Link>

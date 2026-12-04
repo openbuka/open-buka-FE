@@ -18,10 +18,10 @@ const groups = [
   {
     title: "For businesses",
     links: [
-      ["Join OpenBuka", "/business/join"],
+      ["Join OpenBuka", "/vendor/sign-up"],
       ["How it works", "/business#how-it-works"],
       ["Vendor benefits", "/business#benefits"],
-      ["Business login", "/sign-in?role=business"],
+      ["Business login", "/vendor/sign-in"],
       ["Business help", "/help#businesses"],
     ],
   },
@@ -60,7 +60,7 @@ export function Footer() {
           </div>
           {groups.map((group) => (
             <div className="footer-group" key={group.title}>
-              <h3>{group.title}</h3>
+              <h2>{group.title}</h2>
               {group.links.map(([label, href]) => (
                 <Link key={href} href={href}>
                   {label}
@@ -87,7 +87,7 @@ export function FinalCTA() {
             Explore OpenBuka
             <ArrowUpRight size={18} />
           </Link>
-          <Link className="text-link" href="/business/join">
+          <Link className="text-link" href="/vendor/sign-up">
             Join as a food business
             <ArrowUpRight size={17} />
           </Link>

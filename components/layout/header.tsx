@@ -6,18 +6,13 @@ import {
 } from "@/components/ui/native-select";
 import Link from "next/link";
 import Image from "next/image";
-import { Suspense, useState } from "react";
+import { Suspense, useState, type ReactNode } from "react";
 import { ActiveLink } from "./active-link";
-import {
-  ArrowUpRight,
-  Search,
-  Menu,
-  MapPin,
-  ShoppingBag,
-  Heart,
-} from "lucide-react";
+import { ArrowUpRight, Search, Menu, MapPin, ShoppingBag } from "lucide-react";
 import { useApp } from "@/components/providers";
 import { Dialog } from "@/components/ui/dialog";
+import { stateOptions } from "@/lib/nigerian-states";
+import { WishlistHeart } from "@/components/ui/wishlist-heart";
 const links = [
   ["Discover", "/discover"],
   ["Food", "/food"],
@@ -39,10 +34,16 @@ export function Logo() {
     </Link>
   );
 }
-export function Header() {
+export function Header({ accountLabel }: { accountLabel: ReactNode }) {
   const { city, setCity, cart, setCartOpen, saved } = useApp();
   const [menu, setMenu] = useState(false);
   const count = cart.reduce((sum, i) => sum + i.quantity, 0);
+  const hasSavedItems = saved.length > 0;
+  const locationOptions = stateOptions.map(({ value, label }) => (
+    <NativeSelectOption key={value} value={value}>
+      {label}
+    </NativeSelectOption>
+  ));
   return (
     <>
       <header className="header">
@@ -56,18 +57,15 @@ export function Header() {
             ))}
           </nav>
           <div className="header-actions">
-            <label className="location-control">
-              <MapPin size={16} />
-              <span className="sr-only">Your city</span>
-              <NativeSelect
-                aria-label="Your city"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-              >
-                <NativeSelectOption>Abuja</NativeSelectOption>
-                <NativeSelectOption>Lagos</NativeSelectOption>
-              </NativeSelect>
-            </label>
+            <NativeSelect
+              wrapperClassName="location-control"
+              leadingIcon={<MapPin />}
+              aria-label="Your state"
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+            >
+              {locationOptions}
+            </NativeSelect>
             <Link
               href="/discover#search"
               className="icon-button header-search"
@@ -78,9 +76,9 @@ export function Header() {
             <Link
               href="/saved"
               className="icon-button header-saved"
-              aria-label={`Saved places${saved.length ? `, ${saved.length}` : ""}`}
+              aria-label={`Wishlist, ${saved.length} saved ${saved.length === 1 ? "item" : "items"}`}
             >
-              <Heart size={19} />
+              <WishlistHeart size={19} saved={hasSavedItems} />
             </Link>
             <Button
               variant="plain"
@@ -96,7 +94,7 @@ export function Header() {
               )}
             </Button>
             <Link href="/sign-in" className="sign-in-link">
-              Sign in
+              {accountLabel}
             </Link>
             <Link href="/business" className="button button-small business-nav">
               For businesses
@@ -120,31 +118,37 @@ export function Header() {
         drawer
       >
         <label className="field mobile-city">
-          Your city
+          Your state
           <NativeSelect
             value={city}
             onChange={(event) => setCity(event.target.value)}
           >
-            <NativeSelectOption>Abuja</NativeSelectOption>
-            <NativeSelectOption>Lagos</NativeSelectOption>
+            {locationOptions}
           </NativeSelect>
         </label>
         <nav className="mobile-nav" aria-label="Mobile navigation">
           {[
             ...links,
-            ["Saved places", "/saved"],
+            ["Wishlist", "/saved"],
             ["Surprise me", "/surprise-me"],
             ["Get the app", "/#get-the-app"],
             ["For businesses", "/business"],
             ["About OpenBuka", "/about"],
             ["Help centre", "/help"],
-            ["Sign in", "/sign-in"],
           ].map(([label, href]) => (
             <Link key={href} href={href} onClick={() => setMenu(false)}>
               {label}
-              <ArrowUpRight size={20} />
+              {href === "/saved" ? (
+                <WishlistHeart size={20} saved={hasSavedItems} />
+              ) : (
+                <ArrowUpRight size={20} />
+              )}
             </Link>
           ))}
+          <Link href="/sign-in" onClick={() => setMenu(false)}>
+            {accountLabel}
+            <ArrowUpRight size={20} aria-hidden="true" />
+          </Link>
         </nav>
       </Dialog>
     </>

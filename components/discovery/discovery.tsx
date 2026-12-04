@@ -5,11 +5,17 @@ import {
   NativeSelectOption,
 } from "@/components/ui/native-select";
 import { useEffect, useState } from "react";
-import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/ui/search-input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Search, SlidersHorizontal, X } from "lucide-react";
-import { businesses, categories, startingPrice } from "@/data/catalog";
+import { SlidersHorizontal, X } from "lucide-react";
+import {
+  businesses as sampleBusinesses,
+  discoveryFoods,
+  categories,
+  startingPrice,
+} from "@/data/catalog";
+import type { Business, DiscoveryFood } from "@/types";
 import {
   defaultFilters,
   filterBusinesses,
@@ -17,6 +23,12 @@ import {
   type Filters,
 } from "@/lib/discovery";
 import { useApp } from "@/components/providers";
+import { isStorefrontWishlistKey, savedFoodKey } from "@/lib/wishlist";
+import {
+  normalizeState,
+  stateLabel,
+  stateOptions,
+} from "@/lib/nigerian-states";
 import { BusinessCard } from "@/components/businesses/business-card";
 import { Dialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/common";
@@ -26,24 +38,32 @@ import { FoodCard } from "./food-card";
 import { DiscoveryLoading } from "./discovery-loading";
 export type DiscoveryMode =
   "all" | "restaurants" | "picks" | "hidden" | "saved" | "food";
-export function Discovery({ mode = "all" }: { mode?: DiscoveryMode }) {
+type PublishedCatalog = { kitchens: Business[]; dishes: DiscoveryFood[] };
+
+export function Discovery({
+  mode = "all",
+  published,
+}: {
+  mode?: DiscoveryMode;
+  published: PublishedCatalog;
+}) {
   const params = useSearchParams();
   const requestedCity = params.get("city");
+  const requestedState = normalizeState(requestedCity);
   const { setCity, hydrated } = useApp();
   useEffect(() => {
-    if (hydrated && (requestedCity === "Abuja" || requestedCity === "Lagos")) {
-      setCity(requestedCity);
-    }
-  }, [requestedCity, setCity, hydrated]);
+    if (hydrated && requestedState) setCity(requestedState);
+  }, [requestedState, setCity, hydrated]);
   if (!hydrated) return <DiscoveryLoading />;
   return (
     <DiscoveryResults
       mode={mode}
+      published={published}
       initial={{
         query: params.get("q") || "",
         category: params.get("category") || "",
         region: parseRegion(params.get("region")),
-        city: requestedCity === "all" ? "all" : "",
+        city: requestedCity === "all" ? "all" : requestedState || "",
         type: params.get("type") || "",
         maxPrice: Number(params.get("maxPrice")) || 0,
         minRating: Number(params.get("minRating")) || 0,
@@ -61,17 +81,37 @@ export function Discovery({ mode = "all" }: { mode?: DiscoveryMode }) {
 }
 function DiscoveryResults({
   mode,
+  published,
   initial,
   trending,
   sort,
 }: {
   mode: DiscoveryMode;
+  published: PublishedCatalog;
   initial: Partial<Filters>;
   trending: boolean;
   sort: string;
 }) {
   const router = useRouter();
-  const { city, saved, setCity } = useApp();
+  const businesses = [...published.kitchens, ...sampleBusinesses];
+  const dishes = [...published.dishes, ...discoveryFoods];
+  const categoryNames = [
+    ...new Set([
+      ...categories.map(({ name }) => name),
+      ...published.dishes.map(({ category }) => category),
+    ]),
+  ];
+  const { city, saved, setCity, removeSaved } = useApp();
+  const publishedKeys = new Set([
+    ...published.kitchens.map(({ id }) => id),
+    ...published.dishes.map(({ id }) => savedFoodKey(id)),
+  ]);
+  const withdrawn =
+    mode === "saved"
+      ? saved.filter(
+          (key) => isStorefrontWishlistKey(key) && !publishedKeys.has(key),
+        )
+      : [];
   const [filters, setFilters] = useState<Filters>({
     ...defaultFilters,
     ...initial,
@@ -85,6 +125,11 @@ function DiscoveryResults({
   }
   const [open, setOpen] = useState(false);
   const effectiveCity = filters.city === "all" ? "" : filters.city || city;
+  const noStateListings =
+    mode !== "saved" &&
+    Boolean(effectiveCity) &&
+    !businesses.some((business) => business.city === effectiveCity);
+  const emptyWishlist = mode === "saved" && saved.length === withdrawn.length;
   const collection = businesses
     .filter((b) =>
       mode === "picks"
@@ -102,14 +147,18 @@ function DiscoveryResults({
                   "food-truck",
                   "drinks",
                   "caterer",
+                  "soup-vendor",
+                  "food-brand",
                 ].includes(b.type)
               : true,
     )
     .filter((b) => !trending || b.trending);
-  const filtered = filterBusinesses(
-    { ...filters, city: mode === "saved" ? "" : effectiveCity },
-    collection,
-  );
+  const activeFilters = {
+    ...filters,
+    city: mode === "saved" ? "" : effectiveCity,
+  };
+  const filtered =
+    mode === "food" ? [] : filterBusinesses(activeFilters, collection, dishes);
   const results = [...filtered].sort((a, b) =>
     sort === "rating"
       ? (b.rating ?? -1) - (a.rating ?? -1)
@@ -120,33 +169,37 @@ function DiscoveryResults({
           : Number(b.trending || false) - Number(a.trending || false),
   );
   const foodResults =
-    mode === "food"
-      ? filterFoods({ ...filters, city: effectiveCity }).sort((a, b) => {
-          const kitchenA = businesses.find(
-            (kitchen) => kitchen.id === a.businessId,
-          )!;
-          const kitchenB = businesses.find(
-            (kitchen) => kitchen.id === b.businessId,
-          )!;
-          if (sort === "price")
-            return (a.price ?? Infinity) - (b.price ?? Infinity);
-          if (sort === "rating") return (b.rating ?? -1) - (a.rating ?? -1);
-          if (sort === "distance")
-            return (
-              (kitchenA.distance ?? Infinity) - (kitchenB.distance ?? Infinity)
-            );
-          return 0;
-        })
+    mode === "food" || mode === "saved"
+      ? filterFoods(activeFilters, businesses, dishes)
+          .filter(
+            (food) => mode !== "saved" || saved.includes(savedFoodKey(food.id)),
+          )
+          .sort((a, b) => {
+            const kitchenA = businesses.find(
+              (kitchen) => kitchen.id === a.businessId,
+            )!;
+            const kitchenB = businesses.find(
+              (kitchen) => kitchen.id === b.businessId,
+            )!;
+            if (sort === "price")
+              return (a.price ?? Infinity) - (b.price ?? Infinity);
+            if (sort === "rating") return (b.rating ?? -1) - (a.rating ?? -1);
+            if (sort === "distance")
+              return (
+                (kitchenA.distance ?? Infinity) -
+                (kitchenB.distance ?? Infinity)
+              );
+            return 0;
+          })
       : [];
-  const resultCount = mode === "food" ? foodResults.length : results.length;
-  const resultNoun =
-    mode === "food"
-      ? resultCount === 1
-        ? "dish"
-        : "dishes"
-      : resultCount === 1
-        ? "place"
-        : "places";
+  const resultCount = foodResults.length + results.length;
+  const mixedResults = foodResults.length > 0 && results.length > 0;
+  const dishResultsOnly =
+    mode === "food" || (foodResults.length > 0 && !mixedResults);
+  let resultNoun = resultCount === 1 ? "place" : "places";
+  if (dishResultsOnly) resultNoun = resultCount === 1 ? "dish" : "dishes";
+  if (mixedResults || (mode === "saved" && resultCount === 0))
+    resultNoun = "items";
   function updateParam(key: string, value: string | number | boolean) {
     const url = new URL(window.location.href);
     if (value) url.searchParams.set(key === "query" ? "q" : key, String(value));
@@ -179,27 +232,14 @@ function DiscoveryResults({
   return (
     <>
       <div className="discovery-toolbar" id="search">
-        <label className="discovery-search">
-          <Search size={20} />
-          <span className="sr-only">
-            Search food, restaurants, chefs or locations
-          </span>
-          <Input
-            placeholder="Try jollof, Mama T’s, a chef or a neighbourhood…"
-            value={filters.query}
-            onChange={(e) => change("query", e.target.value)}
-          />
-          {filters.query && (
-            <Button
-              variant="plain"
-              className="icon-button"
-              aria-label="Clear search"
-              onClick={() => change("query", "")}
-            >
-              <X size={16} />
-            </Button>
-          )}
-        </label>
+        <SearchInput
+          wrapperClassName="discovery-query"
+          aria-label="Search food, restaurants, chefs or locations"
+          placeholder="Try jollof, Mama T’s, a chef or a neighbourhood…"
+          value={filters.query}
+          onChange={(e) => change("query", e.target.value)}
+          onClear={filters.query ? () => change("query", "") : undefined}
+        />
         <Button
           variant="plain"
           className="filter-toggle"
@@ -215,8 +255,7 @@ function DiscoveryResults({
           onChange={(value) => change("region", value)}
         />
         <p>
-          Explore regional cooking in your selected city. Some dishes are shared
-          across regions.
+          Filter by regional cuisine. Some dishes are shared across regions.
         </p>
         {filters.region && (
           <Button
@@ -258,12 +297,13 @@ function DiscoveryResults({
           {mode === "saved"
             ? "saved"
             : effectiveCity
-              ? `to discover in ${effectiveCity}`
-              : "across both cities"}
+              ? `to discover in ${stateLabel(effectiveCity)}`
+              : "across Nigeria"}
         </p>
         <label>
           Sort by
           <NativeSelect
+            wrapperClassName="results-sort"
             aria-label="Sort results"
             value={sort}
             onChange={(e) => updateParam("sort", e.target.value)}
@@ -281,35 +321,72 @@ function DiscoveryResults({
           </NativeSelect>
         </label>
       </div>
+      {withdrawn.length > 0 && (
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--card-border)] p-4">
+          <p>
+            {withdrawn.length} saved{" "}
+            {withdrawn.length === 1 ? "item is" : "items are"} no longer listed.
+          </p>
+          <Button variant="link" onClick={() => removeSaved(withdrawn)}>
+            Remove unavailable items
+          </Button>
+        </div>
+      )}
       {resultCount ? (
-        mode === "food" ? (
-          <div className="dish-grid discovery-results">
-            {foodResults.map((food) => (
-              <FoodCard key={food.id} food={food} />
-            ))}
-          </div>
-        ) : (
-          <div className="business-grid discovery-results">
-            {results.map((b) => (
-              <BusinessCard
-                key={b.id}
-                business={b}
-                editorial={mode === "hidden" || mode === "picks"}
-              />
-            ))}
-          </div>
-        )
+        <>
+          {mixedResults && <h2 className="mb-4 text-2xl">Saved dishes</h2>}
+          {foodResults.length > 0 && (
+            <div className="dish-grid discovery-results">
+              {foodResults.map((food) => (
+                <FoodCard
+                  key={food.id}
+                  food={food}
+                  business={businesses.find(
+                    (kitchen) => kitchen.id === food.businessId,
+                  )!}
+                />
+              ))}
+            </div>
+          )}
+          {mixedResults && (
+            <h2 className="mt-10 mb-4 text-2xl">Saved places</h2>
+          )}
+          {results.length > 0 && (
+            <div className="business-grid discovery-results">
+              {results.map((b) => (
+                <BusinessCard
+                  key={b.id}
+                  business={b}
+                  editorial={mode === "hidden" || mode === "picks"}
+                />
+              ))}
+            </div>
+          )}
+        </>
+      ) : noStateListings ? (
+        <EmptyState
+          title={`No kitchens listed in ${stateLabel(effectiveCity)} yet.`}
+          description="You can search other states or come back as more kitchens join."
+        >
+          <Button
+            variant="plain"
+            className="button button-secondary"
+            onClick={() => change("city", "all")}
+          >
+            Browse all states
+          </Button>
+        </EmptyState>
       ) : (
         <EmptyState
           title={
-            mode === "saved" && saved.length === 0
+            emptyWishlist
               ? "Save the food you love."
               : "We couldn’t find that yet."
           }
           description={
-            mode === "saved" && saved.length === 0
-              ? "Tap the heart on a kitchen to keep it here for your next craving."
-              : "Try another region, category or city, or clear your filters to see more food."
+            emptyWishlist
+              ? "Tap the heart on a dish or kitchen to keep it here for your next craving."
+              : "Try another region, category or state, or clear your filters to see more food."
           }
         >
           <Button
@@ -317,13 +394,10 @@ function DiscoveryResults({
             className="button button-secondary"
             onClick={() => {
               clear();
-              if (mode === "saved" && saved.length === 0)
-                router.push("/discover");
+              if (emptyWishlist) router.push("/discover");
             }}
           >
-            {mode === "saved" && saved.length === 0
-              ? "Discover places"
-              : "Clear search and filters"}
+            {emptyWishlist ? "Discover places" : "Clear search and filters"}
           </Button>
         </EmptyState>
       )}
@@ -336,7 +410,7 @@ function DiscoveryResults({
         <div className="filter-fields">
           {mode !== "saved" && (
             <label className="field">
-              Location
+              State
               <NativeSelect
                 value={filters.city || city}
                 onChange={(e) => {
@@ -344,9 +418,12 @@ function DiscoveryResults({
                   if (e.target.value !== "all") setCity(e.target.value);
                 }}
               >
-                <NativeSelectOption value="Abuja">Abuja</NativeSelectOption>
-                <NativeSelectOption value="Lagos">Lagos</NativeSelectOption>
-                <NativeSelectOption value="all">All cities</NativeSelectOption>
+                <NativeSelectOption value="all">All states</NativeSelectOption>
+                {stateOptions.map(({ value, label }) => (
+                  <NativeSelectOption key={value} value={value}>
+                    {label}
+                  </NativeSelectOption>
+                ))}
               </NativeSelect>
             </label>
           )}
@@ -354,6 +431,22 @@ function DiscoveryResults({
             value={filters.region}
             onChange={(value) => change("region", value)}
           />
+          {published.dishes.length > 0 && (
+            <label className="field">
+              Menu category
+              <NativeSelect
+                value={filters.category}
+                onChange={(event) => change("category", event.target.value)}
+              >
+                <NativeSelectOption value="">Every category</NativeSelectOption>
+                {categoryNames.map((category) => (
+                  <NativeSelectOption key={category} value={category}>
+                    {category}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </label>
+          )}
           <label className="field">
             Budget per item
             <NativeSelect
@@ -389,9 +482,7 @@ function DiscoveryResults({
               value={filters.maxDistance}
               onChange={(e) => change("maxDistance", Number(e.target.value))}
             >
-              <NativeSelectOption value="0">
-                Anywhere in the city
-              </NativeSelectOption>
+              <NativeSelectOption value="0">Any distance</NativeSelectOption>
               <NativeSelectOption value="2">Within 2 km</NativeSelectOption>
               <NativeSelectOption value="3">Within 3 km</NativeSelectOption>
               <NativeSelectOption value="5">Within 5 km</NativeSelectOption>
@@ -413,6 +504,8 @@ function DiscoveryResults({
                 "bakery",
                 "chef",
                 "caterer",
+                "soup-vendor",
+                "food-brand",
                 "food-truck",
                 "drinks",
               ].map((t) => (
@@ -442,8 +535,8 @@ function DiscoveryResults({
             ))}
           </div>
           <p className="subtle-note">
-            Distances, opening status and ratings are illustrative in this
-            preview.
+            Distances, opening status and ratings for demo kitchens are
+            illustrative.
           </p>
         </div>
         <div className="filter-actions">

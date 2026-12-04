@@ -1,0 +1,120 @@
+.create {
+  --action: #d34303;
+  min-height: 48px;
+  min-width: clamp(176px, 18cqi, 236px);
+  padding-inline: 22px;
+  border-radius: 13px;
+  font-size: 16px;
+}
+
+.dialog:global(.dialog) {
+  width: min(570px, calc(100vw - 24px));
+  max-height: min(90dvh, 800px);
+  padding: clamp(18px, 3vw, 28px);
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  color: #141b31;
+  font:
+    400 14px/1.5 "OpenBuka Inter",
+    system-ui,
+    sans-serif;
+}
+.heading,
+.total,
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.heading {
+  margin-bottom: 20px;
+}
+.heading h2 {
+  margin: 0;
+  color: inherit;
+  font:
+    650 24px/1.2 "OpenBuka Inter",
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+.fields,
+.items {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.fields {
+  gap: 16px;
+}
+.pair,
+.line {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.pair {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+.items {
+  gap: 10px;
+  border-block: 1px solid var(--card-border);
+  padding: 10px 0;
+}
+.items legend {
+  padding-inline-end: 10px;
+  margin: 0;
+  font-weight: 650;
+}
+.line {
+  grid-template-columns: minmax(0, 2fr) minmax(70px, 0.8fr) minmax(95px, 1fr);
+  align-items: end;
+}
+.line:has(button) {
+  grid-template-columns:
+    minmax(0, 2fr) minmax(70px, 0.8fr) minmax(95px, 1fr)
+    36px;
+}
+.add {
+  justify-self: start;
+  padding-inline: 5px;
+}
+.iconButton {
+  width: 36px;
+  min-height: 38px;
+  padding: 0;
+}
+.total {
+  padding-top: 10px;
+  border-top: 1px solid var(--card-border);
+}
+.total strong {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.actions {
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+.error {
+  margin-block: 10px 0;
+  color: var(--error);
+}
+@media (max-width: 500px) {
+  .pair {
+    grid-template-columns: 1fr;
+  }
+  .line,
+  .line:has(button) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .line > :first-child {
+    grid-column: 1 / -1;
+  }
+  .line:has(button) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 36px;
+  }
+}

@@ -35,7 +35,7 @@ export default function Page() {
               and grow.
             </p>
             <div className="button-row">
-              <Link href="/business/join" className="button">
+              <Link href="/vendor/sign-up" className="button">
                 Join OpenBuka
                 <ArrowUpRight size={18} />
               </Link>
@@ -43,6 +43,9 @@ export default function Page() {
                 See how it works
                 <ArrowUpRight size={17} />
               </a>
+              <Link href="/vendor/sign-in" className="text-link">
+                Vendor sign in
+              </Link>
             </div>
           </div>
           <Photo
@@ -99,12 +102,12 @@ export default function Page() {
               [
                 "01",
                 "Tell us about your kitchen.",
-                "Start an application with your business name, location and the food you make.",
+                "Choose your business type and role, then enter your business name to set up a vendor workspace.",
               ],
               [
                 "02",
                 "Make your place your own.",
-                "Once onboarding opens, add your menu, photos, opening hours and your story.",
+                "Add dishes and photos in your menu, then publish your kitchen’s story and opening hours on your storefront.",
               ],
               [
                 "03",

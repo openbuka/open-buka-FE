@@ -5,13 +5,15 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useAnimate } from "motion/react-mini";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { mealSchema, type MealValues } from "@/lib/form-schemas";
 import Link from "next/link";
 import { ArrowRight, Shuffle, MapPin, Clock3 } from "lucide-react";
 import { recommendationCandidates } from "@/lib/discovery";
+import { stateLabel } from "@/lib/nigerian-states";
 import { businesses, naira } from "@/data/catalog";
 import { useApp } from "@/components/providers";
 import { Photo, Rating } from "@/components/ui/common";
@@ -23,12 +25,73 @@ export function SurpriseMe({ full = false }: { full?: boolean }) {
 }
 function CitySurprise({ city, full }: { city: string; full: boolean }) {
   const { addItem } = useApp();
+  const locationLabel = stateLabel(city);
   const { register, handleSubmit } = useForm<MealValues>({
     resolver: zodResolver(mealSchema),
     defaultValues: { budget: "5000", mood: "Comfort", distance: "nearby" },
   });
   const [result, setResult] = useState<Food | null>(null);
   const [attempted, setAttempted] = useState(false);
+  const [resultScope, animate] = useAnimate<HTMLDivElement>();
+
+  useEffect(() => {
+    const region = resultScope.current;
+    const card = region?.firstElementChild as HTMLElement | null;
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // Results remain readable and usable without the animation enhancement.
+    if (
+      !card ||
+      preference.matches ||
+      !Element.prototype.animate ||
+      card.matches(":focus-within")
+    )
+      return;
+
+    // Keep the card and its controls stationary, with full text contrast.
+    const targets = Array.from(
+      card.querySelectorAll<HTMLElement>(
+        ".photo, .recommendation-copy > :not(.button-row)",
+      ),
+    );
+    if (!targets.length)
+      targets.push(...(Array.from(card.children) as HTMLElement[]));
+    const animations = targets.map((target, index) =>
+      animate(
+        target,
+        {
+          ...(target.matches(".photo") ? { opacity: [0.6, 1] } : {}),
+          transform: target.matches(".photo")
+            ? ["scale(0.975)", "scale(1)"]
+            : ["translateY(8px)", "translateY(0px)"],
+        },
+        {
+          duration: target.matches(".photo") ? 0.55 : 0.45,
+          delay: index * 0.045,
+          ease: [0.22, 1, 0.36, 1],
+        },
+      ),
+    );
+    function settle() {
+      animations.forEach((animation) => animation.cancel());
+      targets.forEach((target) => {
+        target.style.removeProperty("opacity");
+        target.style.removeProperty("transform");
+      });
+    }
+    function respectPreference() {
+      if (preference.matches) settle();
+    }
+    region.addEventListener("focusin", settle);
+    region.addEventListener("pointerdown", settle);
+    preference.addEventListener("change", respectPreference);
+    return () => {
+      settle();
+      region.removeEventListener("focusin", settle);
+      region.removeEventListener("pointerdown", settle);
+      preference.removeEventListener("change", respectPreference);
+    };
+  }, [animate, attempted, result?.id, resultScope]);
+
   function choose(values: MealValues) {
     const candidates = recommendationCandidates(
       Number(values.budget),
@@ -58,7 +121,8 @@ function CitySurprise({ city, full }: { city: string; full: boolean }) {
             <h2>Not sure what to eat?</h2>
             <p>Tell us your budget and craving. We’ll pick a meal for you.</p>
             <span className="meal-picker-city">
-              <MapPin size={17} aria-hidden="true" /> Finding food in {city}
+              <MapPin size={17} aria-hidden="true" /> Finding food in{" "}
+              {locationLabel}
             </span>
           </div>
         )}
@@ -109,7 +173,7 @@ function CitySurprise({ city, full }: { city: string; full: boolean }) {
                   Within 3 km
                 </NativeSelectOption>
                 <NativeSelectOption value="anywhere">
-                  Anywhere in {city}
+                  Anywhere in {locationLabel}
                 </NativeSelectOption>
               </NativeSelect>
             </label>
@@ -119,15 +183,19 @@ function CitySurprise({ city, full }: { city: string; full: boolean }) {
             </Button>
           </form>
           <p className="surprise-note">
-            {full ? `Suggestions in ${city}. ` : ""}Meal prices exclude
+            {full ? `Suggestions in ${locationLabel}. ` : ""}Meal prices exclude
             delivery.
           </p>
         </div>
       </div>
-      <div className="recommendation-slot" aria-live="polite">
+      <div ref={resultScope} className="recommendation-slot" aria-live="polite">
         {result && business ? (
           <Card asChild>
-            <article className="recommendation" key={result.id}>
+            <article
+              className="recommendation"
+              key={result.id}
+              style={{ animation: "none" }}
+            >
               <Photo
                 name={result.image}
                 alt={result.name}
@@ -171,7 +239,9 @@ function CitySurprise({ city, full }: { city: string; full: boolean }) {
           <div className="recommendation-empty">
             <h3>No match just yet.</h3>
             <p>
-              Try a different craving, a higher budget or a little further away.
+              {businesses.some((business) => business.city === city)
+                ? "Try a different craving, a higher budget or a little further away."
+                : `No kitchens are listed in ${locationLabel} yet. Choose another state to find a meal.`}
             </p>
           </div>
         ) : null}

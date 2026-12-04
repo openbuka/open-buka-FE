@@ -1,0 +1,161 @@
+.panel {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: 22px;
+  align-content: start;
+  padding: clamp(18px, 2.3vw, 30px);
+  color: var(--ob-ink);
+}
+.header {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.header > div {
+  min-width: 0;
+}
+.header h2 {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.3;
+}
+.header h2:focus {
+  outline: none;
+}
+.header p,
+.receiptNote {
+  margin: 5px 0 0;
+  color: var(--vd-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.header :global(.ob-status-pill) {
+  margin-inline-start: auto;
+  flex: none;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  flex: 0 0 39px;
+  border-radius: 11px;
+  background: #f7f3ef;
+  color: #80553c;
+}
+.fields {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: min(100%, 480px);
+  min-width: 0;
+}
+.footer {
+  margin-top: 24px;
+  border-top: 1px solid var(--card-border);
+  padding-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.success,
+.error {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.success {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: #247049;
+}
+.error {
+  color: var(--error);
+}
+.error:focus {
+  outline: none;
+}
+.consent {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  color: var(--ob-ink);
+  font-size: 13px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.consent > button {
+  margin-top: 2px;
+}
+.file {
+  height: auto;
+  padding: 5px;
+  text-overflow: ellipsis;
+  font-size: 13px;
+}
+.file::file-selector-button {
+  margin: 0 10px 0 0;
+  padding: 5px 11px;
+  border: 1px solid var(--card-border);
+  border-radius: 6px;
+  background: #f6f6f8;
+  color: var(--ob-ink);
+  font: inherit;
+  font-weight: 550;
+  cursor: pointer;
+}
+.receipt {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 0;
+}
+.receipt div {
+  min-width: 0;
+}
+.receipt dt {
+  font-size: 12px;
+  color: var(--vd-muted);
+}
+.receipt dd {
+  overflow-wrap: anywhere;
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 550;
+}
+.receiptNote {
+  border-top: 1px solid var(--card-border);
+  padding-top: 14px;
+  margin: 0;
+}
+@container vendor-content (max-width: 500px) {
+  .header {
+    flex-wrap: wrap;
+  }
+  .header > div {
+    flex: 1;
+  }
+  .header :global(.ob-status-pill) {
+    margin: 0;
+  }
+  .header:has(:global(.ob-status-pill)) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+  }
+  .header:has(:global(.ob-status-pill)) > :global(.ob-status-pill) {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .receipt {
+    grid-template-columns: 1fr;
+  }
+}

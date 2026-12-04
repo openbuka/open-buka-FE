@@ -19,6 +19,8 @@ export type Business = {
     | "bakery"
     | "chef"
     | "caterer"
+    | "soup-vendor"
+    | "food-brand"
     | "food-truck"
     | "drinks";
   description: string;
@@ -40,6 +42,7 @@ export type Business = {
   demoOrdering?: { pickup: boolean; delivery: boolean };
   distance?: number;
   categories: string[];
+  published?: boolean;
   regions?: CuisineRegion[];
   chef?: string;
   listing?: {
@@ -64,6 +67,8 @@ export type Food = {
   regions?: CuisineRegion[];
   source?: string;
   priceKind?: "sample";
+  menuItemId?: string;
+  available?: boolean;
 };
 export type DiscoveryFood = Food;
 export type Story = {

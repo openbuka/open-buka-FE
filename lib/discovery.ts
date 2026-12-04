@@ -75,10 +75,11 @@ function matchesDishFilters(
 export function filterBusinesses(
   filters: Filters,
   collection: Business[] = businesses,
+  dishes: DiscoveryFood[] = discoveryFoods,
 ) {
   const q = normalizeSearch(filters.query);
   return collection.filter((b) => {
-    const menu = discoveryFoods.filter((f) => f.businessId === b.id);
+    const menu = dishes.filter((f) => f.businessId === b.id);
     const searchable = normalizeSearch(
       [
         b.name,
@@ -115,17 +116,25 @@ export function filterBusinesses(
     );
   });
 }
-export function filterFoods(filters: Filters): DiscoveryFood[] {
-  const eligibleBusinesses = filterBusinesses({
-    ...filters,
-    query: "",
-    category: "",
-    region: "",
-    maxPrice: 0,
-    minRating: 0,
-  });
+export function filterFoods(
+  filters: Filters,
+  kitchens: Business[] = businesses,
+  dishes: DiscoveryFood[] = discoveryFoods,
+): DiscoveryFood[] {
+  const eligibleBusinesses = filterBusinesses(
+    {
+      ...filters,
+      query: "",
+      category: "",
+      region: "",
+      maxPrice: 0,
+      minRating: 0,
+    },
+    kitchens,
+    dishes,
+  );
   const query = normalizeSearch(filters.query);
-  return discoveryFoods.filter((food) => {
+  return dishes.filter((food) => {
     const business = eligibleBusinesses.find((b) => b.id === food.businessId);
     if (!business) return false;
     const regions = [...(food.regions || []), ...(business.regions || [])];

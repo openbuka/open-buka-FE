@@ -5,7 +5,7 @@ import { SocialIcon } from "@/components/ui/social-icon";
 
 export function SocialLinks() {
   return (
-    <ul className="social-links" aria-label="OpenBuka social media">
+    <ul className="social-links" role="list" aria-label="OpenBuka social media">
       {socialLinks.map(({ id, label, href }) => (
         <li key={id}>
           {href ? (

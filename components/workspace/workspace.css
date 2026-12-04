@@ -1,0 +1,281 @@
+@font-face {
+  font-family: "OpenBuka Inter";
+  src: url("/fonts/inter-latin-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+.ob-workspace {
+  --ob-ink: #11172b;
+  --ob-muted: #596070;
+  --ob-border: var(--card-border);
+  --ob-accent: var(--brand-hover);
+  --ob-paper: #fff;
+  --ob-canvas: #faf7f2;
+  font:
+    400 14px/1.5 "OpenBuka Inter",
+    system-ui,
+    sans-serif;
+  color: var(--ob-ink);
+  background: var(--ob-canvas);
+}
+.ob-shell {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 100svh;
+}
+.ob-rail {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background: var(--ob-ink);
+  color: white;
+  padding: 0 16px 18px;
+}
+.ob-wordmark {
+  display: flex;
+  height: 76px;
+  flex-shrink: 0;
+  align-items: center;
+  padding: 0 12px;
+  border-bottom: 1px solid #ffffff1c;
+}
+.ob-wordmark img {
+  width: 127px;
+  height: auto;
+}
+.ob-rail-groups {
+  display: grid;
+  gap: 34px;
+  padding: 35px 0;
+}
+.ob-nav-group p {
+  margin: 0 12px 10px;
+  font-size: 12px;
+  color: #a9b1c4;
+  font-weight: 500;
+}
+.ob-nav-group ul {
+  display: grid;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ob-nav-group a,
+.ob-website-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  border-radius: 12px;
+  padding: 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #dbe0eb;
+}
+.ob-nav-group a:hover,
+.ob-website-link:hover {
+  background: #ffffff0d;
+  color: white;
+}
+.ob-nav-group a[aria-current="page"] {
+  background: #ffffff14;
+  color: #fff;
+}
+.ob-nav-group a[aria-current="page"] svg {
+  color: #ff995d;
+}
+.ob-rail a:focus-visible {
+  outline: 2px solid var(--ring-on-dark);
+  outline-offset: 2px;
+}
+.ob-website-link {
+  margin-top: auto;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 500;
+}
+.ob-rail .ob-mobile-nav {
+  display: none;
+}
+.ob-surface {
+  min-width: 0;
+}
+.ob-topbar {
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 40px;
+  border-bottom: 1px solid var(--ob-border);
+  background: white;
+}
+.ob-location,
+.ob-context {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ob-muted);
+  font-size: 13px;
+}
+.ob-location strong {
+  font-weight: 600;
+  color: var(--ob-ink);
+}
+.ob-context {
+  font-weight: 500;
+  color: var(--ob-ink);
+}
+.ob-context svg {
+  box-sizing: content-box;
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--cream-50);
+  color: var(--brand-dark);
+}
+.ob-canvas {
+  width: 100%;
+  max-width: 1600px;
+  margin-inline: auto;
+  padding: 36px 40px 60px;
+}
+.ob-canvas h1 {
+  font:
+    700 30px/1.2 var(--font-space),
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.045em;
+}
+.ob-intro {
+  margin: 7px 0 26px;
+  color: var(--ob-muted);
+  font-size: 14px;
+}
+.ob-specimens {
+  display: grid;
+  gap: 18px;
+}
+.ob-specimen {
+  padding: 24px;
+  background: white;
+}
+.ob-specimen-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.ob-specimen-heading h2 {
+  font:
+    600 20px/1.25 var(--font-space),
+    system-ui,
+    sans-serif;
+}
+.ob-specimen-heading span,
+.ob-field-caption {
+  color: var(--ob-muted);
+  font-size: 12px;
+}
+.ob-specimen h3 {
+  font:
+    600 16px/1.4 var(--font-space),
+    system-ui,
+    sans-serif;
+}
+.ob-specimen p {
+  font-size: 14px;
+}
+.ob-order-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 45px;
+  padding: 20px 0;
+}
+.ob-field-caption {
+  display: block;
+  margin-bottom: 5px;
+}
+.ob-specimen-actions,
+.ob-status-examples {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ob-specimen-actions {
+  margin-top: 20px;
+}
+@media (max-width: 1050px) {
+  .ob-shell {
+    grid-template-columns: 204px minmax(0, 1fr);
+  }
+  .ob-topbar {
+    padding-inline: 24px;
+  }
+  .ob-canvas {
+    padding-inline: 24px;
+  }
+}
+@media (max-width: 760px) {
+  .ob-shell {
+    display: block;
+  }
+  .ob-rail {
+    position: static;
+    height: auto;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    overflow: visible;
+    gap: 12px;
+    padding: 0 16px;
+  }
+  .ob-wordmark {
+    height: 62px;
+    padding: 0;
+    border: 0;
+  }
+  .ob-wordmark img {
+    width: 103px;
+  }
+  .ob-rail-groups,
+  .ob-website-link {
+    display: none;
+  }
+  .ob-rail .ob-mobile-nav {
+    display: block;
+    width: auto;
+    max-width: 55%;
+  }
+  .ob-topbar {
+    height: 50px;
+    padding-inline: 16px;
+  }
+  .ob-context {
+    font-size: 12px;
+  }
+  .ob-context svg {
+    display: none;
+  }
+  .ob-canvas {
+    padding: 24px 16px 36px;
+  }
+  .ob-canvas h1 {
+    font-size: 26px;
+  }
+  .ob-intro {
+    margin-bottom: 20px;
+    font-size: 13px;
+  }
+  .ob-specimen {
+    padding: 16px;
+  }
+}

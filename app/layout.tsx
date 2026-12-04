@@ -1,12 +1,18 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import localFont from "next/font/local";
 import { Providers } from "@/components/providers";
+import { SiteShell } from "@/components/layout/site-shell";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { CartDrawer } from "@/components/cart/cart-drawer";
+import { getFoodieSession } from "@/lib/foodie-session";
 import "./globals.css";
 import "./design-refresh.css";
 import "./components.css";
+import "./interactions.css";
+import "./motion.css";
+import "@/components/ui/form-controls.css";
 const space = localFont({
   src: [
     {
@@ -33,22 +39,40 @@ export const metadata: Metadata = {
     follow: process.env.NEXT_PUBLIC_INDEXABLE === "true",
   },
 };
+async function FoodieAccountLabel() {
+  const session = await getFoodieSession();
+  return session ? "My account" : "Sign in";
+}
+
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en-NG" className={space.variable}>
-      <body>
+    <html lang="en-NG" className={space.variable} data-scroll-behavior="smooth">
+      {/* Grammarly can inject body attributes before React hydrates. */}
+      <body suppressHydrationWarning>
         <Providers>
-          <a className="skip-link" href="#main-content">
-            Skip to content
-          </a>
-          <Header />
-          <main id="main-content">{children}</main>
-          <Footer />
-          <CartDrawer />
+          <SiteShell
+            header={
+              <Header
+                accountLabel={
+                  <Suspense fallback="Sign in">
+                    <FoodieAccountLabel />
+                  </Suspense>
+                }
+              />
+            }
+            footer={
+              <>
+                <Footer />
+                <CartDrawer />
+              </>
+            }
+          >
+            {children}
+          </SiteShell>
         </Providers>
       </body>
     </html>

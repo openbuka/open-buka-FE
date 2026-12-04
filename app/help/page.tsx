@@ -17,15 +17,15 @@ const groups = [
       ],
       [
         "How do I find food near me?",
-        "Choose Abuja or Lagos in the navigation, then search by food, business, chef or neighbourhood. Use filters to narrow by budget, rating, distance, availability and business type. Distances in this preview are illustrative.",
+        "Choose your state in the navigation, then search by food, business, chef or neighbourhood. Use filters to narrow by budget, rating, distance, availability and business type. Distances in this preview are illustrative.",
       ],
       [
-        "How do saved places work?",
-        "Tap the heart on a business card. Your collection is saved in this browser and is available from Saved places. Clearing browser storage removes it.",
+        "How does my wishlist work?",
+        "Tap the heart on a dish or kitchen to add it to your wishlist. Tap it again to remove it. Your wishlist is saved in this browser.",
       ],
       [
         "Why am I seeing no results?",
-        "Try removing a category or filter, choosing another city, or searching for a broader craving. Every no-results screen includes a way to reset your choices.",
+        "Try another state, remove a category or filter, or search for a broader craving. If your state has no listings yet, choose Browse all states.",
       ],
     ],
   },
@@ -57,7 +57,7 @@ const groups = [
       ],
       [
         "How do I get started?",
-        "Visit Join OpenBuka to prepare an application. The preview lets you download a copy of your details; live registration and business accounts are not connected yet.",
+        "Choose Join OpenBuka, select your business type and role, then follow the email verification steps to open your preview workspace. Returning vendors can use Business login.",
       ],
       [
         "What does verified mean in the preview?",
@@ -76,7 +76,7 @@ export default function Page() {
       <PageHeading
         eyebrow="A LITTLE HELP GOES A LONG WAY"
         title="How can we help?"
-        description="Find answers about searching, saved places and using OpenBuka."
+        description="Find answers about searching, your wishlist and using OpenBuka."
       />
       <div className="prose">
         {groups.map((g) => (

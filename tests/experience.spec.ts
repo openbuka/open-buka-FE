@@ -4,15 +4,26 @@ import AxeBuilder from "@axe-core/playwright";
 test("search, categories, combined filters and useful empty state", async ({
   page,
 }) => {
-  await page.goto("/discover");
-  const search = page.getByRole("textbox", {
+  await page.goto("/");
+  const hero = page.getByRole("search");
+  await hero
+    .getByRole("combobox", { name: "Search state" })
+    .selectOption("Abuja");
+  const heroSearch = hero.getByRole("searchbox");
+  await heroSearch.fill("jollof");
+  await heroSearch.press("Enter");
+  await expect(page).toHaveURL(/\/discover\?q=jollof&city=Abuja$/);
+  const search = page.getByRole("searchbox", {
     name: "Search food, restaurants, chefs or locations",
   });
-  await search.fill("jollof");
+  await expect(search).toHaveValue("jollof");
   await expect(page.locator(".business-card:visible")).toHaveCount(1);
   await expect(page.locator(".business-card:visible h3")).toHaveText(
     "Mama T’s Kitchen",
   );
+  await page.getByRole("button", { name: "Clear search", exact: true }).click();
+  await expect(search).toHaveValue("");
+  await expect(search).toBeFocused();
   await search.fill("Aisha");
   await expect(page.locator(".business-card:visible")).toHaveCount(2);
   await search.fill("unfindablemeal");
@@ -24,7 +35,7 @@ test("search, categories, combined filters and useful empty state", async ({
   await page.getByRole("button", { name: "Filters", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await dialog
-    .getByRole("combobox", { name: "Location", exact: true })
+    .getByRole("combobox", { name: "State", exact: true })
     .selectOption("Lagos");
   await dialog.getByLabel("Minimum rating").selectOption("4.8");
   await dialog.getByLabel("Open now").check();
@@ -49,6 +60,69 @@ test("saved businesses persist and can be removed", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "Save the food you love." }),
   ).toBeVisible();
+});
+test("wishlist hearts reflect saved dishes and places across navigation and reload", async ({
+  page,
+}) => {
+  await page.goto("/food?q=Smoky+party+jollof&city=Abuja");
+  const wishlist = page.locator("header a[href='/saved']");
+  const headerHeart = wishlist.locator("svg");
+  const orange = "rgb(232, 89, 12)";
+  const saveDish = page.getByRole("button", {
+    name: "Save Smoky party jollof",
+    exact: true,
+  });
+  const unsaveDish = page.getByRole("button", {
+    name: "Unsave Smoky party jollof",
+    exact: true,
+  });
+
+  await expect(headerHeart).toHaveCSS("fill", "none");
+  await expect(saveDish.locator("svg")).toHaveCSS("fill", "none");
+  await saveDish.click();
+  await expect(unsaveDish).toHaveAttribute("aria-pressed", "true");
+  await expect(unsaveDish).toHaveCSS("outline-style", "none");
+  await expect(unsaveDish.locator("svg")).toHaveCSS("fill", orange);
+  await expect(headerHeart).toHaveCSS("fill", orange);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Open menu" }).click();
+  const mobileWishlist = page
+    .getByRole("dialog")
+    .getByRole("link", { name: "Wishlist" });
+  await expect(mobileWishlist.locator("svg")).toHaveCSS("fill", orange);
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 1440, height: 1000 });
+
+  await page.goto("/discover");
+  await page
+    .getByRole("button", { name: "Save Mama T’s Kitchen", exact: true })
+    .click();
+  await wishlist.click();
+  await expect(page).toHaveURL(/\/saved$/);
+  await page.reload();
+  await expect(unsaveDish).toBeVisible();
+  await expect(unsaveDish.locator("svg")).toHaveCSS("fill", orange);
+  await page
+    .getByRole("button", { name: "Unsave Mama T’s Kitchen", exact: true })
+    .click();
+  await expect(headerHeart).toHaveCSS("fill", orange);
+  await unsaveDish.click();
+  await expect(headerHeart).toHaveCSS("fill", "none");
+  await page.goto("/food?q=Smoky+party+jollof&city=Abuja");
+  await expect(saveDish).toHaveAttribute("aria-pressed", "false");
+  await expect(saveDish.locator("svg")).toHaveCSS("fill", "none");
+});
+test("the sign-in link has a neutral keyboard focus indicator", async ({
+  page,
+}) => {
+  await page.goto("/food");
+  const header = page.locator("header");
+  await header.getByRole("button", { name: "Open bag, 0 items" }).focus();
+  await page.keyboard.press("Tab");
+  const signIn = header.getByRole("link", { name: "Sign in", exact: true });
+  await expect(signIn).toBeFocused();
+  await expect(signIn).toHaveCSS("outline-style", "solid");
+  await expect(signIn).toHaveCSS("outline-color", "rgb(112, 119, 130)");
 });
 test("menu tabs, bag quantities, persistence, removal and demo checkout", async ({
   page,
@@ -132,19 +206,34 @@ test("business onboarding validates, prepares downloadable data, and preserves e
 }) => {
   await page.goto("/business/join");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await expect(page.getByText("STEP 1 OF 2")).toBeVisible();
-  await page.getByLabel("Business name").fill("Nneka’s Kitchen");
-  await page.getByLabel("What kind of business?").selectOption("Home kitchen");
-  await page.getByLabel("Neighbourhood", { exact: true }).fill("Wuse");
+  const businessName = page.getByRole("textbox", { name: "Business name" });
+  await expect(businessName).toBeFocused();
+  await businessName.fill("Nneka’s Kitchen");
   await page
-    .getByLabel("What makes your food special?")
+    .getByRole("combobox", { name: "What kind of business?", exact: true })
+    .selectOption("Home kitchen");
+  await page
+    .getByRole("textbox", { name: "Neighbourhood", exact: true })
+    .fill("Wuse");
+  await page
+    .getByRole("textbox", {
+      name: "What makes your food special?",
+      exact: true,
+    })
     .fill("Freshly cooked family favourites, prepared with care.");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.getByLabel("Your name", { exact: true }).fill("Nneka Obi");
+  const ownerName = page.getByRole("textbox", {
+    name: "Your name",
+    exact: true,
+  });
+  await expect(ownerName).toBeFocused();
+  await ownerName.fill("Nneka Obi");
   await page
-    .getByLabel("Email address", { exact: true })
+    .getByRole("textbox", { name: "Email address", exact: true })
     .fill("nneka@example.com");
-  await page.getByLabel("Phone number").fill("08012345678");
+  await page
+    .getByRole("textbox", { name: "Phone number", exact: true })
+    .fill("08012345678");
   await page.getByRole("checkbox").check();
   await page
     .getByRole("button", { name: "Create my application preview" })
@@ -158,7 +247,7 @@ test("business onboarding validates, prepares downloadable data, and preserves e
     "openbuka-business-application.json",
   );
   await page.getByRole("button", { name: "Edit application" }).click();
-  await expect(page.getByLabel("Business name")).toHaveValue("Nneka’s Kitchen");
+  await expect(businessName).toHaveValue("Nneka’s Kitchen");
 });
 test("mobile menus and filters support keyboard escape and focus restoration", async ({
   page,

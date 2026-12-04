@@ -150,7 +150,7 @@ test("regional selection survives reload and navigation, combines with category 
   ).toHaveAttribute("aria-pressed", "true");
 });
 
-test("regional filters work in kitchen discovery and saved places without changing city", async ({
+test("regional filters work in kitchen discovery and saved places without changing state", async ({
   page,
 }) => {
   await page.goto("/discover?city=Abuja&region=north-west");
@@ -158,7 +158,7 @@ test("regional filters work in kitchen discovery and saved places without changi
     "The Suya Yard",
   ]);
   await expect(
-    page.getByRole("combobox", { name: "Your city", exact: true }),
+    page.getByRole("combobox", { name: "Your state", exact: true }),
   ).toHaveValue("Abuja");
   await page
     .getByRole("button", { name: "Save The Suya Yard", exact: true })
@@ -176,4 +176,47 @@ test("regional filters work in kitchen discovery and saved places without changi
   await expect(page.locator(".business-card:visible h3")).toHaveText([
     "The Suya Yard",
   ]);
+});
+
+test("state choices persist across reload and match on desktop and mobile", async ({
+  page,
+}) => {
+  await page.goto("/food");
+  const state = page.getByRole("combobox", { name: "Your state", exact: true });
+  const choices = state.locator("option");
+  await expect(choices).toHaveCount(37);
+  const names = await choices.allTextContents();
+  expect(new Set(names).size).toBe(37);
+  expect(names).toEqual(
+    expect.arrayContaining([
+      "Abia",
+      "Cross River",
+      "FCT (Abuja)",
+      "Lagos",
+      "Zamfara",
+    ]),
+  );
+  await state.selectOption("Cross River");
+  await expect(page.locator(".results-heading p")).toContainText("Cross River");
+  await expect(page.locator(".dish-card:visible")).toHaveCount(0);
+  await page.reload();
+  await expect(state).toHaveValue("Cross River");
+  await page.getByRole("button", { name: "Browse all states" }).click();
+  await expect(page).toHaveURL(/city=all/);
+  await expect(page.locator(".dish-card:visible").first()).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Open menu" }).click();
+  const mobileState = page
+    .getByRole("dialog")
+    .getByRole("combobox", { name: "Your state" });
+  await expect(mobileState.locator("option")).toHaveText(names);
+  await expect(mobileState).toHaveValue("Cross River");
+  await mobileState.selectOption({ label: "FCT (Abuja)" });
+  await expect(mobileState).toHaveValue("Abuja");
+  await expect(page).toHaveURL(/city=Abuja/);
+  await page.keyboard.press("Escape");
+  await expect(
+    page.getByRole("heading", { name: "Smoky party jollof", exact: true }),
+  ).toBeVisible();
 });

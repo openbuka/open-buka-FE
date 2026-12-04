@@ -1,17 +1,8 @@
-import Link from "next/link";
-import { EmptyState } from "@/components/ui/common";
+import type { Metadata } from "next";
+import { StatusPage } from "@/components/layout/status-page";
+
+export const metadata: Metadata = { title: "Page not found" };
+
 export default function NotFound() {
-  return (
-    <div className="container section">
-      <EmptyState
-        headingLevel={1}
-        title="This one’s off the menu."
-        description="We couldn’t find that page. Let’s get you back to something good."
-      >
-        <Link className="button" href="/discover">
-          Explore food
-        </Link>
-      </EmptyState>
-    </div>
-  );
+  return <StatusPage status={404} />;
 }

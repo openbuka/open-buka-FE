@@ -1,0 +1,40 @@
+.loader {
+  --mark-size: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-block-size: clamp(320px, 60svh, 640px);
+  padding: 24px;
+  color: var(--ink);
+}
+
+.mark {
+  display: block;
+  flex: none;
+  width: var(--mark-size);
+  height: var(--mark-size);
+}
+
+.ring {
+  transform-box: view-box;
+  /* The centre of the orange dot in the mark's 20 × 20 viewBox. */
+  transform-origin: 9.9px 9.9px;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+}
+
+.loader[data-compact] {
+  --mark-size: 26px;
+  min-block-size: 52px;
+  padding: 0;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 12px;
+}

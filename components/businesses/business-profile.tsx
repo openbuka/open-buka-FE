@@ -9,7 +9,6 @@ import {
   ArrowLeft,
   BadgeCheck,
   Clock3,
-  Heart,
   MapPin,
   Plus,
   ShoppingBag,
@@ -21,6 +20,9 @@ import { foods, reviews, naira, startingPrice } from "@/data/catalog";
 import { Photo, Rating } from "@/components/ui/common";
 import type { Business } from "@/types";
 import { canAddToBag } from "@/lib/ordering";
+import { savedFoodKey } from "@/lib/wishlist";
+import { SaveButton } from "@/components/discovery/save-button";
+import { SaveKitchenButton } from "./save-kitchen-button";
 import {
   FoodDiscount,
   FoodPrice,
@@ -29,7 +31,7 @@ import {
 export function BusinessProfile({ business: b }: { business: Business }) {
   const [tab, setTab] = useState("Menu");
   const [category, setCategory] = useState("Popular");
-  const { saved, toggleSave, addItem, cart, setCartOpen } = useApp();
+  const { addItem, cart, setCartOpen } = useApp();
   const menu = foods.filter((f) => f.businessId === b.id);
   const groups = ["Popular", ...new Set(menu.map((f) => f.category))];
   const businessReviews = reviews.filter((r) => r.businessId === b.id);
@@ -94,18 +96,7 @@ export function BusinessProfile({ business: b }: { business: Business }) {
           </div>
           <div className="profile-actions">
             <ShareButton business={b} showLabel />
-            <Button
-              variant="plain"
-              className="button button-secondary"
-              aria-pressed={saved.includes(b.id)}
-              onClick={() => toggleSave(b.id)}
-            >
-              <Heart
-                size={16}
-                fill={saved.includes(b.id) ? "currentColor" : "none"}
-              />
-              {saved.includes(b.id) ? "Saved" : "Save place"}
-            </Button>
+            <SaveKitchenButton id={b.id} />
             <Button
               variant="plain"
               className="icon-button"
@@ -178,6 +169,10 @@ export function BusinessProfile({ business: b }: { business: Business }) {
                                   : f.name
                               }
                               sizes="(max-width: 600px) 90vw, (max-width: 760px) 45vw, 35vw"
+                            />
+                            <SaveButton
+                              saveKey={savedFoodKey(f.id)}
+                              name={f.name}
                             />
                             <div className="food-card-content">
                               <h3>{f.name}</h3>

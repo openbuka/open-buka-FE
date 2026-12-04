@@ -1,0 +1,25 @@
+.address {
+  overflow-wrap: anywhere;
+}
+
+.code {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.25em;
+}
+
+.alternatives {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 16px;
+}
+
+.alternatives button:disabled {
+  color: var(--muted);
+}
+
+.vendorLink {
+  margin-block: 24px 0;
+}
