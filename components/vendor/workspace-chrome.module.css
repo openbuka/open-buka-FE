@@ -26,19 +26,6 @@
   width: clamp(142px, 10.6vw, 177px);
   height: auto;
 }
-.role {
-  display: inline-flex;
-  align-items: center;
-  margin-top: 8px;
-  min-height: 24px;
-  padding: 2px 8px;
-  border-radius: 7px;
-  background: #fff3e9;
-  color: #a93b04;
-  font-size: 11px;
-  font-weight: 650;
-  text-transform: uppercase;
-}
 .nav {
   display: grid;
   gap: 6px;
@@ -158,8 +145,7 @@
   white-space: nowrap;
 }
 .workspaceTrigger:hover,
-.workspaceTrigger[data-state="open"],
-.crumbs a:hover {
+.workspaceTrigger[data-state="open"] {
   color: #9c3b0a;
 }
 .pageTitle {
@@ -172,49 +158,9 @@
   letter-spacing: -0.03em;
   overflow-wrap: anywhere;
 }
-.crumbs {
-  max-width: 100%;
-}
-.crumbs ol {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  margin: 2px 0 0;
-  padding: 0;
-  list-style: none;
-  color: var(--vd-muted);
-  font-size: 12px;
-  line-height: 1.5;
-}
-.crumbs li {
-  display: inline-flex;
-  align-items: center;
-  min-width: 0;
-  max-width: 100%;
-}
-.crumbs li + li::before {
-  content: "";
-  display: inline-block;
-  height: 10px;
-  margin: 0 8px;
-  border-inline-start: 1px solid #a9b2c0;
-  transform: skew(-18deg);
-}
-.crumbs .workspaceTrigger,
-.crumbs a {
-  font-size: inherit;
-  font-weight: 500;
-}
-.crumbs a {
-  padding-block: 4px;
-}
-.crumbs [aria-current] {
-  color: #30405a;
-}
 .actions,
 .date,
-.bell,
-.account {
+.bell {
   display: flex;
   align-items: center;
 }
@@ -237,8 +183,7 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.bell,
-.account {
+.bell {
   justify-content: center;
   min-width: 44px;
   min-height: 44px;
@@ -248,9 +193,7 @@
   background: transparent;
 }
 .bell:hover,
-.bell[data-state="open"],
-.account:hover,
-.account[data-state="open"] {
+.bell[data-state="open"] {
   background: #f2f4f9;
 }
 .bellIcon {
@@ -263,87 +206,22 @@
   top: 0;
   left: 15px;
 }
-.account {
-  gap: 8px;
-}
-.accountAvatar {
-  position: relative;
-  display: inline-flex;
-  flex: none;
-}
-.accountAvatar > [role="img"] {
-  position: absolute;
-  inset-inline-end: -2px;
-  bottom: -1px;
-  border-radius: 50%;
-  background: white;
-}
-.accountName {
-  display: none;
-}
-@media (min-width: 1024px) {
-  .accountName {
-    display: block;
-    max-width: clamp(100px, 12vw, 180px);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--ob-ink);
-  }
-}
 .avatar {
   width: 47px;
   height: 47px;
 }
-.popover {
-  width: min(292px, calc(100vw - 24px));
-  max-height: var(--radix-popover-content-available-height);
-  overflow: auto;
-  padding: 14px;
-  border: 1px solid var(--card-border);
-  border-radius: 16px;
-  background: white;
-  box-shadow: 0 6px 20px rgb(16 30 60 / 8%);
-  font:
-    400 14px/1.45 "OpenBuka Inter",
-    system-ui,
-    sans-serif;
-  color: #17233e;
-}
-.popoverHeading {
-  color: #101a38;
-  font-weight: 650;
-}
-.accountIdentity {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  overflow-wrap: anywhere;
-}
-.accountEmail,
-.popoverNote {
-  color: #526487;
-  overflow-wrap: anywhere;
-}
-.accountEmail,
-.popoverNote {
-  margin-top: 2px;
-  font-size: 13px;
-}
-.accountLinks,
 .alerts {
+  list-style: none;
   display: grid;
   gap: 2px;
   margin-top: 10px;
   border-top: 1px solid #e6eaf1;
   padding-top: 6px;
 }
-.accountLinks > :is(a, button),
 .alerts button {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
   width: 100%;
   text-align: left;
@@ -351,19 +229,8 @@
   padding: 8px;
   border-radius: 8px;
 }
-.accountLinks > :is(a, button):hover,
 .alerts button:hover {
   background: #f3f5fa;
-}
-.alerts {
-  list-style: none;
-}
-.accountLinks > form {
-  display: grid;
-  margin-top: 6px;
-}
-.alerts button {
-  justify-content: space-between;
 }
 .alerts small,
 .alerts strong {
@@ -376,10 +243,6 @@
 .alerts small {
   color: #526487;
   font-size: 12px;
-}
-.popover :is(a, button):focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: -2px;
 }
 @media (max-width: 960px) {
   .actions {
@@ -428,8 +291,7 @@
 @media (max-width: 580px) {
   .datePrefix,
   .business,
-  .chef,
-  .chevron {
+  .chef {
     display: none;
   }
   .topbar {
@@ -448,11 +310,10 @@
     width: 14px;
     height: 14px;
   }
-  .account .avatar {
+  .actions .avatar {
     width: 38px;
     height: 38px;
   }
-  .account,
   .bell {
     min-width: 40px;
   }

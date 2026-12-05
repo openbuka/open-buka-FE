@@ -8,11 +8,7 @@ import {
   type VendorView,
 } from "./vendor-navigation";
 
-export const requireSelectedVendor = cache(async () => {
-  const vendor = await requireVendorSession();
-  if (!vendor.selectedWorkspaceId) redirect("/vendor/workspaces");
-  return { ...vendor, selectedWorkspaceId: vendor.selectedWorkspaceId };
-});
+export const requireSelectedVendor = cache(requireVendorSession);
 
 export async function requireVendorPage(view: VendorView) {
   const vendor = await requireSelectedVendor();

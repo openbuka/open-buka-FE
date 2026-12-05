@@ -8,8 +8,7 @@ async function openNotificationSettings(page: Page) {
     .getByRole("textbox", { name: "Verification code" })
     .fill(PREVIEW_CODE);
   await page.getByRole("button", { name: "Verify and continue" }).click();
-  await page.getByRole("radio", { name: /Wuse 2/ }).check();
-  await page.getByRole("button", { name: "Open dashboard" }).click();
+  await expect(page).toHaveURL("/vendor/dashboard");
   const bell = page.getByRole("button", { name: "Order notifications" });
   await bell.click();
   await page.getByRole("link", { name: "Notification preferences" }).click();

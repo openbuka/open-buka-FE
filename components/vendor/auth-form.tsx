@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { WorkspaceInput } from "@/components/workspace/fields";
 import { SignInLayout } from "@/components/workspace/sign-in-layout";
-import { VendorSignOutButton } from "./sign-out-button";
+import { WorkspaceSignOutButton } from "@/components/workspace/sign-out-button";
 import {
   openVendorWorkspace,
   requestVendorCode,
@@ -106,7 +106,7 @@ const stages = {
   },
   verification: {
     title: ["One quick check.", "Then you’re in."],
-    body: "Try email verification with a six-digit preview code.",
+    body: "Verify your email with a six-digit code.",
   },
   workspace: {
     title: ["Pick up where", "your team left off."],
@@ -116,8 +116,8 @@ const stages = {
 
 type AuthStep = keyof typeof stages;
 const flows: Record<AuthMode, readonly AuthStep[]> = {
-  register: ["vendorType", "role", "email", "verification", "workspace"],
-  "sign-in": ["email", "verification", "workspace"],
+  register: ["vendorType", "role", "email", "verification"],
+  "sign-in": ["email", "verification"],
 };
 
 function AuthLayout({
@@ -128,7 +128,7 @@ function AuthLayout({
   description,
   children,
 }: {
-  mode: AuthMode;
+  mode?: AuthMode;
   step: AuthStep;
   context: string;
   title: string;
@@ -150,7 +150,7 @@ function AuthLayout({
           body: "Set up the workspace your team will use.",
         }
       : stages[step];
-  const flow = flows[mode];
+  const flow = mode ? flows[mode] : [];
   const position = flow.indexOf(step) + 1;
   const stepNumber = String(position).padStart(2, "0");
   const total = String(flow.length).padStart(2, "0");
@@ -161,23 +161,23 @@ function AuthLayout({
       headline={stage.title}
       description={stage.body}
       footer={
-        <div className={styles.progress} aria-hidden="true">
-          <div>
-            <i style={{ width: `${(position / flow.length) * 100}%` }} />
+        position > 0 && (
+          <div className={styles.progress} aria-hidden="true">
+            <div>
+              <i style={{ width: `${(position / flow.length) * 100}%` }} />
+            </div>
+            <span>
+              {stepNumber} / {total} · VENDOR ACCESS
+            </span>
+            <span>© Openbuka 2026</span>
           </div>
-          <span>
-            {stepNumber} / {total} · VENDOR ACCESS
-          </span>
-          <span>© Openbuka 2026</span>
-        </div>
+        )
       }
     >
       <main className={styles.main} id="main-content">
         <div className={styles.content}>
           <div className={styles.topline}>
-            <span>
-              Step {stepNumber} of {total}
-            </span>
+            <span>{position > 0 && `Step ${stepNumber} of ${total}`}</span>
             <Link href="/contact">
               <span>Need help? </span>Contact support
             </Link>
@@ -338,6 +338,7 @@ function RequestFields({
 
 function Verification({
   challengeId,
+  preview,
   onFinish,
   onBack,
   resend,
@@ -347,6 +348,7 @@ function Verification({
   resendError,
 }: {
   challengeId: string;
+  preview: boolean;
   onFinish: () => void;
   onBack: () => void;
   resend: (data: FormData) => void;
@@ -453,12 +455,18 @@ function Verification({
             {error}
           </p>
         )}
-        <PreviewNote>
-          <span id={hintId}>
-            Preview code <strong>{PREVIEW_CODE}</strong>. This demo doesn’t send
-            an email.
+        {preview ? (
+          <PreviewNote>
+            <span id={hintId}>
+              Preview code <strong>{PREVIEW_CODE}</strong>. This demo doesn’t
+              send an email.
+            </span>
+          </PreviewNote>
+        ) : (
+          <span id={hintId} className="sr-only">
+            Enter the six digits from your email.
           </span>
-        </PreviewNote>
+        )}
         <div className={styles.actions}>
           <Submit busy="Verifying…" disabled={resendPending}>
             Verify and continue
@@ -564,7 +572,7 @@ function VendorAuthSteps({
         ? "Register your business"
         : "Sign in to your vendor workspace",
       description: register
-        ? "Give your preview business a name and continue with the demo email."
+        ? "Enter your business name and work email."
         : "Continue with your work email to access your outlets.",
     },
     verification: {
@@ -574,7 +582,10 @@ function VendorAuthSteps({
       title: "Verify your email",
       description: (
         <>
-          Enter the six-digit preview code for <strong>{email}</strong>.
+          {challenge.delivery === "preview"
+            ? "Enter the six-digit preview code for"
+            : "Enter the six-digit code sent to"}{" "}
+          <strong>{email}</strong>.
         </>
       ),
     },
@@ -657,7 +668,7 @@ function VendorAuthSteps({
             />
           </div>
           <PreviewNote>
-            Use <strong>{PREVIEW_EMAIL}</strong> to continue.
+            To try the demo, use <strong>{PREVIEW_EMAIL}</strong>.
           </PreviewNote>
           {requestState.error && (
             <p role="alert" className={styles.error}>
@@ -677,6 +688,7 @@ function VendorAuthSteps({
         <Verification
           key={challenge.challengeId}
           challengeId={challenge.challengeId}
+          preview={challenge.delivery === "preview"}
           onFinish={onFinish}
           onBack={() => setStep("email")}
           resend={request}
@@ -706,22 +718,13 @@ export function VendorWorkspacePicker({
     email: string;
     vendorType: VendorType;
     workspaces: VendorWorkspace[];
-    selectedWorkspaceId: string | null;
-    preferredWorkspaceId: string | null;
-    requestedRole: VendorRole | null;
-    authPurpose: AuthMode;
+    selectedWorkspaceId: string;
   };
 }) {
-  const [selected, setSelected] = useState(
-    vendor.selectedWorkspaceId ??
-      vendor.preferredWorkspaceId ??
-      vendor.workspaces[0]?.id ??
-      "",
-  );
+  const [selected, setSelected] = useState(vendor.selectedWorkspaceId);
   return (
     <AuthLayout
       step="workspace"
-      mode={vendor.authPurpose}
       context={`${types[vendor.vendorType].singular} · Workspace`}
       title="Choose your workspace"
       description="Select the outlet you’re working from today."
@@ -760,15 +763,6 @@ export function VendorWorkspacePicker({
             />
           ))}
         </RadioGroup>
-        {vendor.authPurpose === "register" &&
-          vendor.requestedRole &&
-          !vendor.preferredWorkspaceId && (
-            <p className={styles.membership}>
-              This account has no{" "}
-              {roles[vendor.requestedRole].label.toLowerCase()} membership.
-              Choose one of the available outlets above.
-            </p>
-          )}
         <div className={styles.actions}>
           <Submit disabled={!selected} busy="Opening workspace…">
             Open dashboard
@@ -782,7 +776,7 @@ export function VendorWorkspacePicker({
         <span>
           Signed in as <strong>{vendor.email}</strong>
         </span>
-        <VendorSignOutButton />
+        <WorkspaceSignOutButton />
       </form>
     </AuthLayout>
   );

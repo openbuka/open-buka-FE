@@ -1,0 +1,152 @@
+.feed {
+  container-type: inline-size;
+  --inset: clamp(14px, 2vw, 28px);
+}
+.date {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px var(--inset);
+  margin: 0;
+  color: #49566b;
+  background: #f5f7f9;
+  border-block: 1px solid var(--ob-border);
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+.date svg {
+  flex: none;
+}
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--inset);
+}
+.entry {
+  display: grid;
+  position: relative;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 13px;
+}
+.entry:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 50px;
+  bottom: -18px;
+  left: 15px;
+  border-left: 1px solid var(--ob-border);
+}
+.entry + .entry .body {
+  border-top: 1px solid var(--card-border);
+}
+.marker {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-top: 18px;
+  border-radius: 50%;
+  color: #79501a;
+  background: #fbf2df;
+}
+.marker[data-status="approved"] {
+  color: #246444;
+  background: #e9f4ec;
+}
+.marker[data-status="declined"] {
+  color: #8e3431;
+  background: #fbece9;
+}
+.body {
+  min-width: 0;
+  padding-block: 18px;
+}
+.heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.heading h4 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  min-width: 0;
+}
+.heading a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  color: var(--ink-raised);
+  border-radius: 3px;
+}
+.heading a span {
+  overflow-wrap: anywhere;
+}
+.heading a svg {
+  flex: none;
+  align-self: center;
+  color: var(--ob-muted);
+}
+.heading a:hover,
+.heading a:focus-visible {
+  color: var(--ob-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.heading time,
+.actor,
+.transition {
+  color: var(--ob-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.heading time {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.transition {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+  margin-block: 6px;
+}
+.actor {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 76ch;
+  padding: 8px 12px;
+  margin-block-start: 10px;
+  background: var(--cream-50);
+  border-radius: 7px;
+  color: var(--body);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.note svg {
+  flex: none;
+  margin-top: 3px;
+}
+.note p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+@container (max-width: 420px) {
+  .entry {
+    gap: 9px;
+  }
+  .heading {
+    flex-direction: column;
+  }
+}

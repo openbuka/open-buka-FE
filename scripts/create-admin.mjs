@@ -2,7 +2,6 @@ import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { Writable } from "node:stream";
-import { DatabaseSync } from "node:sqlite";
 import nextEnv from "@next/env";
 import { provisionAdmin } from "../lib/admin-credentials.mjs";
 import { vendorDatabasePath } from "../lib/vendor-database-path.mjs";
@@ -35,20 +34,24 @@ async function readPassword(prompt) {
   }
 }
 
+async function choosePassword() {
+  for (;;) {
+    const password = await readPassword("Password (6–128 characters): ");
+    if (password === (await readPassword("Confirm password: ")))
+      return password;
+    console.error(
+      "The entries differ. Enter your password again, then confirm it.",
+    );
+  }
+}
+
 async function main() {
   if (process.argv.length !== 3)
     throw new Error("Usage: npm run admin:create -- email@example.com");
   nextEnv.loadEnvConfig(process.cwd(), process.env.NODE_ENV !== "production");
-  const configuredPassword = process.env.OPENBUKA_ADMIN_PASSWORD;
   const password =
-    configuredPassword ??
-    (await readPassword("Password (12–128 characters): "));
-  if (
-    configuredPassword === undefined &&
-    password !== (await readPassword("Confirm password: "))
-  ) {
-    throw new Error("The passwords do not match.");
-  }
+    process.env.OPENBUKA_ADMIN_PASSWORD ?? (await choosePassword());
+  const { DatabaseSync } = await import("node:sqlite");
   const file = vendorDatabasePath();
   mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
   const db = new DatabaseSync(file);

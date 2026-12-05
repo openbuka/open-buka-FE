@@ -1,32 +1,22 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  ClipboardList,
-  History,
-  ListChecks,
-  Store,
-  PanelsTopLeft,
-} from "lucide-react";
-import {
-  StatusPill,
-  WorkspaceCard,
-  WorkspaceMetricCard,
-} from "@/components/workspace/records";
+import { ArrowRight, ArrowUpRight, ClipboardList } from "lucide-react";
+import { DashboardWorklists } from "@/components/admin/dashboard-worklists";
+import { MarketplaceOverview } from "@/components/admin/marketplace-overview";
+import { OperationsCards } from "@/components/admin/operations-cards";
+import { getAdminInsights } from "@/lib/admin-insights";
 import { getAdminOverview } from "@/lib/admin-operations";
-import { applicationStatusLabels } from "@/lib/admin-application-types";
-import { VENDOR_TYPES } from "@/lib/vendor-auth-types";
 import styles from "@/components/admin/dashboard.module.css";
 
 export const metadata = { title: "Admin dashboard" };
 
-const dateFormat = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "Africa/Lagos",
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-});
-
-export default async function AdminDashboard() {
+export default async function AdminDashboard({
+  searchParams,
+}: PageProps<"/admin/dashboard">) {
+  const period = (await searchParams).days === "7" ? 7 : 30;
+  const [overview, insights] = await Promise.all([
+    getAdminOverview(),
+    getAdminInsights(period),
+  ]);
   const {
     submittedCount,
     inReviewCount,
@@ -34,105 +24,73 @@ export default async function AdminDashboard() {
     publishedCount,
     queue,
     activity,
-  } = await getAdminOverview();
+  } = overview;
+  const publishedShare = vendorCount ? (publishedCount / vendorCount) * 100 : 0;
   return (
     <div className={styles.dashboard}>
-      <div className={styles.metrics}>
-        <WorkspaceMetricCard
-          label="Awaiting review"
-          value={submittedCount}
-          icon={<ClipboardList size={19} />}
-        />
-        <WorkspaceMetricCard
-          label="In review"
-          value={inReviewCount}
-          icon={<ListChecks size={19} />}
-        />
-        <WorkspaceMetricCard
-          label="Registered outlets"
-          value={vendorCount}
-          icon={<Store size={19} />}
-        />
-        <WorkspaceMetricCard
-          label="Published storefronts"
-          value={publishedCount}
-          icon={<PanelsTopLeft size={19} />}
-        />
-      </div>
-      <div className={styles.panels}>
-        <WorkspaceCard className={styles.card}>
-          <header className={styles.heading}>
-            <h2>Application queue</h2>
-            <Link href="/admin/applications">
-              All applications <ArrowRight size={15} aria-hidden="true" />
-            </Link>
-          </header>
-          {queue.length ? (
-            <ul className={styles.list}>
-              {queue.map((item) => (
-                <li key={item.id}>
-                  <Link
-                    className={styles.entry}
-                    href={{
-                      pathname: "/admin/applications",
-                      query: { application: item.id },
-                    }}
-                  >
-                    <span>
-                      <strong>{item.businessName}</strong>
-                      <small>
-                        {item.outletName} · {VENDOR_TYPES[item.vendorType]}
-                      </small>
-                    </span>
-                    <StatusPill
-                      tone={item.status === "in_review" ? "attention" : "info"}
-                    >
-                      {applicationStatusLabels[item.status]}
-                    </StatusPill>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className={styles.empty}>
-              <ClipboardList size={22} aria-hidden="true" />
-              <h3>No applications awaiting review</h3>
-              <p>New vendor registrations appear here.</p>
+      <MarketplaceOverview insights={insights} period={period} />
+      <div className={styles.operations}>
+        <h2 className={styles.sectionTitle}>Current operations</h2>
+        <OperationsCards insights={insights} />
+        <div className={styles.summary}>
+          <section className={styles.review} aria-labelledby="review-heading">
+            <div className={styles.reviewContent}>
+              <h2 id="review-heading">
+                <ClipboardList size={18} aria-hidden="true" /> Vendor
+                applications
+              </h2>
+              <dl className={styles.workload}>
+                <div>
+                  <dt>Awaiting review</dt>
+                  <dd>{submittedCount.toLocaleString("en-NG")}</dd>
+                </div>
+                <div>
+                  <dt>In review</dt>
+                  <dd>{inReviewCount.toLocaleString("en-NG")}</dd>
+                </div>
+              </dl>
+              <Link className={styles.action} href="/admin/applications">
+                Open review queue <ArrowRight size={16} aria-hidden="true" />
+              </Link>
             </div>
-          )}
-        </WorkspaceCard>
-        <WorkspaceCard className={styles.card}>
-          <header className={styles.heading}>
-            <h2>Recent activity</h2>
-            <Link href="/admin/activity">
-              View log <ArrowRight size={15} aria-hidden="true" />
-            </Link>
-          </header>
-          {activity.length ? (
-            <ul className={styles.list}>
-              {activity.map((event) => (
-                <li key={event.id} className={styles.event}>
-                  <span>
-                    <strong>{event.businessName}</strong>
-                    <small>
-                      {applicationStatusLabels[event.toStatus]} · {event.actor}
-                    </small>
-                  </span>
-                  <time dateTime={event.createdAt}>
-                    {dateFormat.format(new Date(event.createdAt))}
-                  </time>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className={styles.empty}>
-              <History size={22} aria-hidden="true" />
-              <h3>No review activity yet</h3>
-              <p>Starting or completing a review creates an entry.</p>
+          </section>
+          <section
+            className={styles.storefronts}
+            aria-labelledby="storefront-heading"
+          >
+            <h2 id="storefront-heading">Storefront visibility</h2>
+            <div className={styles.breakdown}>
+              <div
+                className={styles.ring}
+                style={{
+                  background: `conic-gradient(var(--published) ${publishedShare}%, var(--draft) 0)`,
+                }}
+              >
+                <div>
+                  <strong>{vendorCount.toLocaleString("en-NG")}</strong>
+                  <span>Registered outlets</span>
+                </div>
+              </div>
+              <dl className={styles.legend}>
+                <div>
+                  <dt>Published</dt>
+                  <dd>{publishedCount.toLocaleString("en-NG")}</dd>
+                </div>
+                <div>
+                  <dt>Draft</dt>
+                  <dd>
+                    {(vendorCount - publishedCount).toLocaleString("en-NG")}
+                  </dd>
+                </div>
+              </dl>
             </div>
-          )}
-        </WorkspaceCard>
+            <Link className={styles.directory} href="/admin/vendors">
+              Vendor directory <ArrowUpRight size={15} aria-hidden="true" />
+            </Link>
+          </section>
+        </div>
       </div>
+      <DashboardWorklists queue={queue} activity={activity} />
     </div>
   );
 }

@@ -18,6 +18,7 @@ export type DashboardVendor = {
   outletOpen: boolean;
   isNewBusiness: boolean;
   selectedWorkspaceId: string;
+  preferredWorkspaceId: string | null;
   role: VendorRole;
   orders: VendorOrder[];
   menuItems: OrderMenuItem[];

@@ -1,99 +1,255 @@
+.page {
+  display: grid;
+  min-width: 0;
+  gap: clamp(18px, 2vw, 28px);
+  container-type: inline-size;
+}
+
+.intro h2,
+.toolbar h2,
+.emptyCopy h3,
+.noMatches h3 {
+  margin: 0;
+  color: var(--ob-ink);
+  font-family: var(--font-space), system-ui, sans-serif;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.22;
+}
+.intro h2 {
+  font-size: clamp(20px, 1.7vw, 26px);
+}
+.intro p,
+.toolbar p,
+.emptyCopy p,
+.noMatches p {
+  margin: 5px 0 0;
+  color: var(--ob-muted);
+  line-height: 1.55;
+  font-size: 13px;
+}
+.query {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.query span {
+  overflow-wrap: anywhere;
+}
+.query a {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  background: white;
+  border-radius: 50%;
+  border: 1px solid var(--ob-border);
+}
+.filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.filter {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px 9px;
+  align-items: center;
+  padding: clamp(14px, 1.5vw, 24px);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  box-shadow: var(--card-shadow);
+  background: white;
+  color: var(--ob-ink);
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 600;
+}
+.filter strong {
+  grid-column: 1 / -1;
+  font:
+    600 clamp(25px, 2.1vw, 36px)/1.06 var(--font-space),
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.icon,
+.emptyIcon {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  color: #415370;
+  background: #edf1f6;
+}
+.filter[data-action="in_review"] .icon {
+  color: #79501a;
+  background: #fbf2df;
+}
+.filter[data-action="approved"] .icon {
+  color: #246444;
+  background: #e9f4ec;
+}
+.filter[data-action="declined"] .icon {
+  color: #8e3431;
+  background: #fbece9;
+}
+.filter:hover {
+  border-color: #aab3bf;
+}
+.filter[aria-current] {
+  color: white;
+  background: #15243c;
+  border-color: #15243c;
+}
+.filter[aria-current] .icon {
+  color: #ffc49a;
+  background: #30415d;
+}
 .history {
+  min-width: 0;
   overflow: hidden;
 }
-.search,
-.heading,
-.transition,
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: clamp(16px, 2vw, 28px);
+}
+.toolbar h2 {
+  font-size: clamp(18px, 1.5vw, 22px);
+}
+.toolbar p {
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.search {
+  --field-height: 40px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 8px;
+  width: min(100%, 390px);
+  min-width: 0;
+}
+.firstUse {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  min-height: 218px;
+  margin: 0 clamp(16px, 2vw, 28px) clamp(16px, 2vw, 28px);
+  background: var(--cream-50);
+  border: 1px solid var(--cream-200);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.emptyCopy {
+  align-self: center;
+  padding: clamp(22px, 3vw, 48px);
+}
+.emptyCopy h3 {
+  font-size: clamp(21px, 2vw, 32px);
+}
+.emptyCopy p {
+  max-width: 44ch;
+  font-size: 14px;
+}
+.emptyCopy a,
+.noMatches a {
+  margin-top: 16px;
+}
+.emptyCopy a:hover {
+  background: var(--brand-dark);
+}
+.photo {
+  position: relative;
+  min-width: 0;
+}
+.photo img {
+  object-fit: cover;
+  object-position: 50% 48%;
+}
+.noMatches {
+  display: grid;
+  justify-items: center;
+  padding: 36px 18px;
+  text-align: center;
+  border-top: 1px solid var(--card-border);
+}
+.emptyIcon {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 14px;
+  border-radius: 13px;
+}
+.noMatches h3 {
+  font-size: 19px;
+}
 .pagination {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-}
-.search {
-  min-width: 0;
-  max-width: 100%;
-}
-.search :global(.ob-control-wrap) {
-  width: min(220px, 100%);
-}
-.events {
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-.events li,
-.empty,
-.pagination {
-  padding: 16px 20px;
-  border-top: 1px solid var(--card-border);
-}
-.heading {
-  justify-content: space-between;
-}
-.heading h3 {
-  margin: 0;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 650;
-  overflow-wrap: anywhere;
-}
-.heading time,
-.actor,
-.empty,
-.pagination span {
-  color: var(--ob-muted);
-}
-.heading time,
-.actor {
-  font-size: 12px;
-}
-.actor,
-.note {
-  margin: 6px 0 0;
-  overflow-wrap: anywhere;
-}
-.note {
-  white-space: pre-wrap;
-}
-.transition {
-  margin-top: 6px;
-  font-size: 13px;
-}
-.transition strong {
-  border-radius: 6px;
-  padding: 2px 8px;
-  font-weight: 600;
-}
-.transition strong[data-status="in_review"] {
-  color: #79501a;
-  background: #fbf2df;
-}
-.transition strong[data-status="approved"] {
-  color: #246444;
-  background: #e9f4ec;
-}
-.transition strong[data-status="declined"] {
-  color: #8e3431;
-  background: #fbece9;
-}
-.empty {
-  margin: 0;
-  font-size: 14px;
+  padding: 12px clamp(14px, 2vw, 28px);
+  border-top: 1px solid var(--ob-border);
 }
 .pagination span {
   margin-right: auto;
+  color: var(--ob-muted);
   font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
-.link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 38px;
-  padding-inline: 6px;
-  color: var(--action);
-  font-weight: 600;
+.pagination a:hover,
+.noMatches a:hover,
+.query a:hover {
+  background: var(--cream-50);
 }
-.link:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
+
+@container (max-width: 700px) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .search {
+    width: 100%;
+  }
+}
+@container (max-width: 480px) {
+  .firstUse {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: auto;
+  }
+  .photo {
+    display: none;
+  }
+  .filter {
+    padding: 12px;
+    gap: 9px 6px;
+  }
+  .filter .icon {
+    width: 25px;
+    height: 25px;
+  }
+  .filter .icon svg {
+    width: 14px;
+    height: 14px;
+  }
+  .emptyCopy {
+    padding: 24px 16px;
+  }
+}
+@media (forced-colors: active) {
+  .filter[aria-current] {
+    border-color: Highlight;
+    outline: 2px solid Highlight;
+  }
 }

@@ -9,7 +9,9 @@ import {
   emailCookieOptions,
   foodieAuthRequest,
   foodieEmailSchema,
+  foodieUserSchema,
   getPendingFoodieChallenge,
+  registerFoodieSession,
   sessionCookieOptions,
 } from "@/lib/foodie-session";
 
@@ -25,7 +27,7 @@ const unavailable =
 const verifiedSession = z.object({
   access_token: z.string().min(1),
   expires_in: z.number().int().positive(),
-  user: z.object({ email: foodieEmailSchema }),
+  user: foodieUserSchema,
 });
 
 export async function requestFoodieCode(
@@ -94,6 +96,19 @@ export async function verifyFoodieCode(
   );
   if (!result.success || result.data.user.email !== email)
     return { error: unavailable };
+  try {
+    if (
+      !registerFoodieSession(
+        result.data.user,
+        result.data.access_token,
+        result.data.expires_in,
+      )
+    ) {
+      return { error: "This account cannot sign in. Contact OpenBuka for help." };
+    }
+  } catch {
+    return { error: unavailable };
+  }
   const jar = await cookies();
   jar.set(FOODIE_SESSION_COOKIE, result.data.access_token, {
     ...sessionCookieOptions,

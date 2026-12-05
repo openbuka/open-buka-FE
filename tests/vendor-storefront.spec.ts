@@ -13,6 +13,7 @@ test("a manager saves an outlet profile, publishes its link and takes it offline
     .getByRole("textbox", { name: "Verification code" })
     .fill(PREVIEW_CODE);
   await page.getByRole("button", { name: "Verify and continue" }).click();
+  await page.getByRole("button", { name: /^Switch workspace,/ }).click();
   await page.getByRole("link", { name: "Register a new business" }).click();
   const next = page.getByRole("button", { name: "Continue", exact: true });
   await next.click();
@@ -24,8 +25,9 @@ test("a manager saves an outlet profile, publishes its link and takes it offline
     .getByLabel("Verification code", { exact: true })
     .fill(PREVIEW_CODE);
   await page.getByRole("button", { name: "Verify and continue" }).click();
-  await page.getByRole("radio", { name: new RegExp(businessName) }).check();
-  await page.getByRole("button", { name: "Open dashboard" }).click();
+  await expect(
+    page.getByRole("button", { name: /^Switch workspace,/ }),
+  ).toHaveAccessibleName(new RegExp(businessName));
   await page.getByRole("link", { name: "Storefront", exact: true }).click();
   const visibility = page.getByRole("complementary", {
     name: "Storefront visibility",
@@ -138,8 +140,6 @@ test("a food patron can find a photographed dish, return from Saved and send its
       .getByLabel("Verification code", { exact: true })
       .fill(PREVIEW_CODE);
     await vendor.getByRole("button", { name: "Verify and continue" }).click();
-    await vendor.getByRole("radio", { name: /Wuse 2/ }).check();
-    await vendor.getByRole("button", { name: "Open dashboard" }).click();
     await expect(vendor).toHaveURL("/vendor/dashboard");
   }
   await signIn();

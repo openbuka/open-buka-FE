@@ -64,8 +64,7 @@
   background: white;
   border-bottom: 1px solid var(--ob-border);
 }
-.identity,
-.account {
+.identity {
   min-width: 0;
   display: flex;
   align-items: center;
@@ -81,27 +80,26 @@
   color: #b7470b;
   background: #fff1e5;
 }
-.context,
-.email {
-  font-size: 13px;
-  color: #545f75;
+.pageIdentity {
+  min-width: 0;
 }
 .header h1 {
-  margin: 2px 0 0;
+  margin: 0;
   font:
     700 clamp(20px, 2.4vw, 29px)/1.18 "OpenBuka Inter",
     sans-serif;
   letter-spacing: -0.035em;
   color: #14203a;
 }
-.email {
-  max-width: 26ch;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.account form {
+.avatar {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
   flex: none;
+  border-radius: 50%;
+  color: #243858;
+  background: #e8edf6;
 }
 .canvas {
   max-width: 1500px;
@@ -141,17 +139,20 @@
     padding: 15px 16px;
     gap: 8px;
   }
-  .email {
-    display: none;
-  }
 }
 @media (max-width: 460px) {
-  .nav svg,
-  .icon {
+  .nav svg {
     display: none;
   }
-  .account :global(.ob-action) {
-    font-size: 12px;
-    padding-inline: 9px;
+  .identity {
+    gap: 6px;
+  }
+  .icon {
+    width: 34px;
+    border-radius: 10px;
+  }
+  .icon svg {
+    width: 19px;
+    height: 19px;
   }
 }

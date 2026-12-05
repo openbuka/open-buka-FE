@@ -8,8 +8,7 @@ test.beforeEach(async ({ page }) => {
     .getByRole("textbox", { name: "Verification code" })
     .fill(PREVIEW_CODE);
   await page.getByRole("button", { name: "Verify and continue" }).click();
-  await page.getByRole("radio", { name: /Wuse 2/ }).check();
-  await page.getByRole("button", { name: "Open dashboard" }).click();
+  await expect(page).toHaveURL("/vendor/dashboard");
   const account = page.getByRole("button", { name: "Account menu" });
   await account.click();
   await page.getByRole("link", { name: /Account settings for/ }).click();

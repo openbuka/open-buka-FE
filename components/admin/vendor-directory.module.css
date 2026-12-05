@@ -19,6 +19,11 @@
   color: var(--action);
   font-weight: 600;
 }
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
 .link:hover {
   text-decoration: underline;
 }

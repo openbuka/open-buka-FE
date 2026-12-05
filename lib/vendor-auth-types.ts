@@ -79,6 +79,6 @@ export type VendorAuthState = {
     Record<"email" | "businessName" | "vendorType" | "role" | "code", string>
   >;
   challengeId?: string;
-  delivery?: "preview";
+  delivery?: "preview" | "email";
   resendAt?: number;
 };

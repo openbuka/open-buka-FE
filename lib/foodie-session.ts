@@ -1,7 +1,14 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { z } from "zod";
+import {
+  getFoodieSessionVersion,
+  storeFoodieSessionVersion,
+} from "./user-registry";
+import { resolveVerifiedFoodie } from "./managed-foodies";
+import { inVendorTransaction } from "./vendor-database";
 
 export const FOODIE_SESSION_COOKIE = "openbuka_foodie_session";
 export const FOODIE_EMAIL_COOKIE = "openbuka_foodie_pending_email";
@@ -19,6 +26,42 @@ export const foodieEmailSchema = z
   .toLowerCase()
   .max(254)
   .pipe(z.email());
+
+export const foodieUserSchema = z.object({
+  id: z.string().min(1).max(255).optional(),
+  email: foodieEmailSchema,
+});
+
+type FoodieUser = z.infer<typeof foodieUserSchema>;
+
+function foodieSubject(user: FoodieUser) {
+  // Supabase returns its account ID. Older email-only responses still come
+  // from the issuer after it has verified the address or access token.
+  return user.id ? `id:${user.id}` : `email:${user.email}`;
+}
+
+const tokenDigest = (token: string) =>
+  createHash("sha256").update(token).digest("hex");
+
+export function registerFoodieSession(
+  user: FoodieUser,
+  token: string,
+  expiresIn: number,
+) {
+  const subject = foodieSubject(user);
+  return inVendorTransaction(() => {
+    const version = resolveVerifiedFoodie(subject, user.email, true);
+    return (
+      version !== null &&
+      storeFoodieSessionVersion(
+        subject,
+        tokenDigest(token),
+        version,
+        Date.now() + expiresIn * 1000,
+      )
+    );
+  });
+}
 
 export async function foodieAuthRequest(
   path: "otp" | "verify" | "user" | "logout?scope=local",
@@ -53,9 +96,26 @@ export const getFoodieSession = cache(
     // Validate with the issuer. A cookie alone cannot establish a patron's identity.
     const response = await foodieAuthRequest("user", { token });
     if (!response?.ok) return null;
-    const user = await response.json().catch(() => null);
-    const result = foodieEmailSchema.safeParse(user?.email);
-    return result.success ? { email: result.data } : null;
+    const user = foodieUserSchema.safeParse(
+      await response.json().catch(() => null),
+    );
+    if (!user.success) return null;
+    const { email } = user.data;
+    const subject = foodieSubject(user.data);
+    try {
+      const digest = tokenDigest(token);
+      if (getFoodieSessionVersion(subject, email, digest) !== null)
+        return { email };
+      // Older verified sessions can enrol once. Provisioned or restored accounts require a fresh OTP.
+      return inVendorTransaction(() => {
+        if (resolveVerifiedFoodie(subject, email, false) === null) return null;
+        return getFoodieSessionVersion(subject, email, digest) === null
+          ? null
+          : { email };
+      });
+    } catch {
+      return null;
+    }
   },
 );
 

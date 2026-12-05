@@ -42,7 +42,7 @@ import type { DashboardVendor } from "./dashboard-data";
 import { AccountDeletion } from "./account-deletion";
 import { playOrderSound, unlockOrderSound } from "./order-sound";
 import { VendorSettingsProfile } from "./settings-profile";
-import { VendorSignOutButton } from "./sign-out-button";
+import { WorkspaceSignOutButton } from "@/components/workspace/sign-out-button";
 import { useVendorWorkspaceControls } from "./workspace-shell";
 import styles from "./settings.module.css";
 
@@ -298,7 +298,7 @@ function WorkspaceAccount({
           </div>
         )}
         <form className={styles.signOut} action={signOutVendor}>
-          <VendorSignOutButton />
+          <WorkspaceSignOutButton />
         </form>
       </WorkspaceCard>
       {vendor.role === "management" && (

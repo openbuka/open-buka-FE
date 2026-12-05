@@ -31,11 +31,6 @@ async function enterCode(page: Page, code: string) {
   await page.getByRole("button", { name: "Verify and continue" }).click();
 }
 
-async function openOutlet(page: Page, name: string) {
-  await page.getByRole("radio", { name: new RegExp(name) }).check();
-  await page.getByRole("button", { name: "Open dashboard" }).click();
-}
-
 async function openAccountSettings(page: Page) {
   await page.getByRole("button", { name: "Account menu" }).click();
   await page.getByRole("link", { name: /Account settings/i }).click();
@@ -92,7 +87,7 @@ test("management signs in, works with outlet data, switches to the order desk an
   });
   await expect(email).toHaveValue(PREVIEW_EMAIL);
   await expect(
-    page.getByRole("main").getByText("Step 01 of 03", { exact: true }),
+    page.getByRole("main").getByText("Step 01 of 02", { exact: true }),
   ).toBeVisible();
   await expect(page.getByRole("radio")).toHaveCount(0);
   await expect(
@@ -109,13 +104,7 @@ test("management signs in, works with outlet data, switches to the order desk an
     page.getByRole("textbox", { name: "Verification code", exact: true }),
   ).toHaveAttribute("aria-invalid", "true");
   await enterCode(page, PREVIEW_CODE);
-  await expect(page).toHaveURL(/\/vendor\/workspaces$/);
-  await expect(
-    page.getByRole("main").getByText("Step 03 of 03", { exact: true }),
-  ).toBeVisible();
-  await page.goto("/vendor/dashboard");
-  await expect(page.getByRole("radio", { name: /Wuse 2/ })).toBeChecked();
-  await page.getByRole("button", { name: "Open dashboard" }).click();
+  await expect(page).toHaveURL("/vendor/dashboard");
   const header = page.getByRole("banner");
   await expect(header.getByRole("heading", { level: 1 })).toHaveAccessibleName(
     /Good (morning|afternoon|evening), Amina/,
@@ -287,7 +276,6 @@ test("managers add, edit and remove members in the selected outlet", async ({
   await page.goto("/vendor/sign-in");
   await page.getByRole("button", { name: "Continue with email" }).click();
   await enterCode(page, PREVIEW_CODE);
-  await openOutlet(page, "Wuse 2");
   await page.getByRole("link", { name: "Team", exact: true }).click();
 
   const roster = page.getByRole("table");
@@ -355,7 +343,7 @@ test("managers add, edit and remove members in the selected outlet", async ({
     .fill("Palm Kitchen");
   await page.getByRole("button", { name: "Continue with email" }).click();
   await enterCode(page, PREVIEW_CODE);
-  await openOutlet(page, "Palm Kitchen");
+  await expect(workspaceButton(page)).toHaveAccessibleName(/Palm Kitchen/);
   await page.goto("/vendor/team");
   await expect(page).toHaveURL("/vendor/team");
   await expect(
@@ -396,7 +384,12 @@ test("the order desk moves a Gwarinpa order through handoff and keeps Wuse order
   await page.goto("/vendor/sign-in");
   await page.getByRole("button", { name: "Continue with email" }).click();
   await enterCode(page, PREVIEW_CODE);
-  await openOutlet(page, "Gwarinpa");
+  await workspaceButton(page).click();
+  await page
+    .getByRole("dialog", { name: "Switch workspace" })
+    .getByRole("button", { name: /Gwarinpa/ })
+    .click();
+  await expect(workspaceButton(page)).toHaveAccessibleName(/Gwarinpa/);
   const desk = page.getByRole("region", { name: "Outlet orders", exact: true });
   const summary = desk.getByRole("list", { name: "Service queue summary" });
   const count = (status: string) =>
@@ -521,7 +514,6 @@ test("orders filter by date and status, then select and retain a new itemized or
   await page.goto("/vendor/sign-in");
   await page.getByRole("button", { name: "Continue with email" }).click();
   await enterCode(page, PREVIEW_CODE);
-  await openOutlet(page, "Wuse 2");
   await page.getByRole("link", { name: "View all orders" }).click();
   const desk = page.getByRole("region", { name: "Outlet orders", exact: true });
   await expect(
@@ -635,7 +627,7 @@ test("mobile sign-up offers all six roles and opens an empty order desk", async 
   const next = page.getByRole("button", { name: "Continue", exact: true });
   await next.click();
   await expect(
-    page.getByRole("main").getByText("Step 02 of 05", { exact: true }),
+    page.getByRole("main").getByText("Step 02 of 04", { exact: true }),
   ).toBeVisible();
   const roles = [
     "Management",
@@ -657,13 +649,10 @@ test("mobile sign-up offers all six roles and opens an empty order desk", async 
   await page.getByRole("button", { name: "Continue with email" }).click();
   await checkLayoutAndAccessibility(page);
   await enterCode(page, PREVIEW_CODE);
-  await expect(
-    page.getByRole("main").getByText("Step 05 of 05", { exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("radio", { name: /Palm Kitchen.*Main outlet/ }),
-  ).toBeChecked();
-  await page.getByRole("button", { name: "Open dashboard" }).click();
+  await expect(page).toHaveURL("/vendor/dashboard");
+  await expect(workspaceButton(page)).toHaveAccessibleName(
+    /Palm Kitchen, Main outlet/,
+  );
   const header = page.getByRole("banner");
   await expect(
     header.getByRole("heading", { level: 1, name: greeting }),
@@ -702,7 +691,8 @@ test("adding a business from the signed-in workspace retains earlier memberships
   ).toBeVisible();
   await page.getByRole("button", { name: "Continue with email" }).click();
   await enterCode(page, PREVIEW_CODE);
-  await expect(page.getByRole("radio", { name: /Wuse 2/ })).toBeChecked();
+  await expect(workspaceButton(page)).toHaveAccessibleName(/Wuse 2/);
+  await workspaceButton(page).click();
   await page.getByRole("link", { name: "Register a new business" }).click();
   await expect(page).toHaveURL(/\/vendor\/sign-up$/);
   await chooseBusinessAndRole(page, "Management");
@@ -711,10 +701,8 @@ test("adding a business from the signed-in workspace retains earlier memberships
     .fill("Palm Bakery");
   await page.getByRole("button", { name: "Continue with email" }).click();
   await enterCode(page, PREVIEW_CODE);
-  await expect(page.getByRole("radio")).toHaveCount(3);
-  await expect(page.getByRole("radio", { name: /Palm Bakery/ })).toBeChecked();
+  await expect(workspaceButton(page)).toHaveAccessibleName(/Palm Bakery/);
   await page.setViewportSize({ width: 320, height: 780 });
-  await page.getByRole("button", { name: "Open dashboard" }).click();
   await expect(
     page.getByRole("heading", { name: "No active orders" }),
   ).toBeVisible();
@@ -755,7 +743,6 @@ test("existing vendor bookmarks resolve to the corresponding standalone pages", 
   await expect(page).toHaveURL("/vendor/sign-in");
   await page.getByRole("button", { name: "Continue with email" }).click();
   await enterCode(page, PREVIEW_CODE);
-  await openOutlet(page, "Wuse 2");
   await expect(page).toHaveURL("/vendor/dashboard");
   await page.reload();
   const dashboardHeading = page.getByRole("heading", { name: greeting });
@@ -784,6 +771,78 @@ test("existing vendor bookmarks resolve to the corresponding standalone pages", 
   await expect(
     page.getByRole("heading", { name: "Customer reviews" }),
   ).toBeVisible();
+});
+
+test("sign-in restores the last business and honours a pinned default after switching", async ({
+  page,
+}) => {
+  const first = "Cedar Bakery";
+  const second = "Acacia Kitchen";
+  const switcher = page.getByRole("dialog", { name: "Switch workspace" });
+
+  async function register(name: string) {
+    await chooseBusinessAndRole(page, "Management");
+    await page
+      .getByRole("textbox", { name: "Business name", exact: true })
+      .fill(name);
+    await page.getByRole("button", { name: "Continue with email" }).click();
+    await enterCode(page, PREVIEW_CODE);
+    await expect(page).toHaveURL("/vendor/dashboard");
+    await expect(workspaceButton(page)).toHaveAccessibleName(new RegExp(name));
+  }
+
+  async function changeTo(name: string) {
+    await workspaceButton(page).click();
+    await switcher
+      .getByRole("button", {
+        name: new RegExp(name + ", Main outlet, Management"),
+      })
+      .click();
+    await expect(workspaceButton(page)).toHaveAccessibleName(new RegExp(name));
+    await expect(switcher).toBeHidden();
+  }
+
+  async function signInAgain(expectBusiness: string) {
+    await page.getByRole("button", { name: "Account menu" }).click();
+    await page.getByRole("button", { name: "Sign out", exact: true }).click();
+    await expect(page).toHaveURL("/vendor/sign-in");
+    await page.getByRole("button", { name: "Continue with email" }).click();
+    await enterCode(page, PREVIEW_CODE);
+    await expect(page).toHaveURL("/vendor/dashboard");
+    await expect(workspaceButton(page)).toHaveAccessibleName(
+      new RegExp(expectBusiness),
+    );
+  }
+
+  await page.goto("/vendor/sign-up");
+  await register(first);
+  await workspaceButton(page).click();
+  await switcher.getByRole("link", { name: "Register a new business" }).click();
+  await register(second);
+
+  await changeTo(first);
+  await signInAgain(first);
+  await workspaceButton(page).click();
+  await switcher
+    .getByRole("button", { name: "Set as sign-in default" })
+    .click();
+  await expect(
+    switcher.getByRole("button", { name: "Use last opened workspace" }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await changeTo(second);
+  await signInAgain(first);
+
+  await workspaceButton(page).click();
+  await switcher
+    .getByRole("button", { name: "Use last opened workspace" })
+    .click();
+  await expect(
+    switcher.getByRole("button", { name: "Set as sign-in default" }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await changeTo(second);
+  await signInAgain(second);
 });
 
 test("legacy registration and business login links reach the correct forms", async ({

@@ -526,11 +526,6 @@
     background: Highlight;
   }
 }
-.membership {
-  margin-top: 14px;
-  color: var(--auth-muted);
-  font-size: 13px;
-}
 .actions a.textButton {
   display: inline-flex;
   align-items: center;

@@ -5,7 +5,7 @@ import { useFormStatus } from "react-dom";
 import { WorkspaceButton } from "@/components/workspace/records";
 import styles from "./sign-out-button.module.css";
 
-export function VendorSignOutButton() {
+export function WorkspaceSignOutButton() {
   const { pending } = useFormStatus();
   return (
     <WorkspaceButton

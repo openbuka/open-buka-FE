@@ -2,21 +2,31 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useSelectedLayoutSegment } from "next/navigation";
+import { useSelectedLayoutSegments } from "next/navigation";
 import type { ReactNode } from "react";
 import {
   ClipboardList,
   History,
   LayoutDashboard,
-  LogOut,
-  ShieldCheck,
   Store,
+  UserRound,
+  UsersRound,
+  type LucideIcon,
 } from "lucide-react";
-import { WorkspaceButton } from "@/components/workspace/records";
+import { WorkspaceAccountMenu } from "@/components/workspace/account-menu";
+import { WorkspaceBreadcrumb } from "@/components/workspace/breadcrumb";
 import { adminSignOut } from "@/app/admin/auth-actions";
 import styles from "./admin-shell.module.css";
 
-const pages = [
+type AdminPage = {
+  key: string;
+  label: string;
+  title: string;
+  detailTitle?: string;
+  icon: LucideIcon;
+};
+
+const pages: AdminPage[] = [
   {
     key: "dashboard",
     label: "Dashboard",
@@ -29,19 +39,45 @@ const pages = [
     title: "Vendor applications",
     icon: ClipboardList,
   },
-  { key: "vendors", label: "Vendors", title: "Vendor directory", icon: Store },
+  {
+    key: "vendors",
+    label: "Vendors",
+    title: "Vendor directory",
+    detailTitle: "Vendor details",
+    icon: Store,
+  },
+  {
+    key: "users",
+    label: "Users",
+    title: "User management",
+    detailTitle: "User details",
+    icon: UsersRound,
+  },
   { key: "activity", label: "Activity", title: "Activity log", icon: History },
 ];
+const settingsPage: AdminPage = {
+  key: "settings",
+  label: "Account settings",
+  title: "Account settings",
+  icon: UserRound,
+};
 
 export function AdminShell({
   email,
+  name,
   children,
 }: {
   email: string;
+  name: string;
   children: ReactNode;
 }) {
-  const segment = useSelectedLayoutSegment();
-  const page = pages.find(({ key }) => segment === key) ?? pages[0];
+  const [segment, record] = useSelectedLayoutSegments();
+  const isSettings = segment === settingsPage.key;
+  const page = isSettings
+    ? settingsPage
+    : (pages.find(({ key }) => segment === key) ?? pages[0]);
+  const PageIcon = page.icon;
+  const detailTitle = record ? page.detailTitle : undefined;
   return (
     <div className={styles.shell}>
       <aside className={styles.rail}>
@@ -62,7 +98,9 @@ export function AdminShell({
             <Link
               key={key}
               href={"/admin/" + key}
-              aria-current={segment === key ? "page" : undefined}
+              aria-current={
+                segment === key ? (record ? "location" : "page") : undefined
+              }
             >
               <Icon size={18} aria-hidden="true" />
               {label}
@@ -74,23 +112,38 @@ export function AdminShell({
         <header className={styles.header}>
           <div className={styles.identity}>
             <span className={styles.icon}>
-              <ShieldCheck size={25} aria-hidden="true" />
+              <PageIcon size={25} aria-hidden="true" />
             </span>
-            <div>
-              <span className={styles.context}>Administration</span>
-              <h1 id="admin-title">{page.title}</h1>
+            <div className={styles.pageIdentity}>
+              <h1 id="admin-title">{detailTitle ?? page.title}</h1>
+              <WorkspaceBreadcrumb>
+                {page.key !== "dashboard" && (
+                  <li>
+                    <Link href="/admin/dashboard">Dashboard</Link>
+                  </li>
+                )}
+                {detailTitle && (
+                  <li>
+                    <Link href={"/admin/" + page.key}>{page.label}</Link>
+                  </li>
+                )}
+                <li aria-current="page">{detailTitle ?? page.label}</li>
+              </WorkspaceBreadcrumb>
             </div>
           </div>
-          <div className={styles.account}>
-            <span className={styles.email} title={email}>
-              {email}
-            </span>
-            <form action={adminSignOut}>
-              <WorkspaceButton type="submit">
-                <LogOut size={15} aria-hidden="true" /> Sign out
-              </WorkspaceButton>
-            </form>
-          </div>
+          <WorkspaceAccountMenu
+            name={name}
+            email={email}
+            role="Administrator"
+            avatar={
+              <span className={styles.avatar}>
+                <UserRound size={20} aria-hidden="true" />
+              </span>
+            }
+            settingsHref="/admin/settings"
+            isSettings={isSettings}
+            signOutAction={adminSignOut}
+          />
         </header>
         <main
           id="main-content"

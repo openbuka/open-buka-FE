@@ -35,7 +35,7 @@ export function VendorDirectory({ vendors }: { vendors: AdminVendor[] }) {
       vendor.outletName,
       vendor.neighbourhood,
       vendor.city,
-      VENDOR_TYPES[vendor.vendorType],
+      vendor.vendorType ? VENDOR_TYPES[vendor.vendorType] : "",
     ].some((value) => value.toLowerCase().includes(query));
   });
   function reset() {
@@ -92,7 +92,7 @@ export function VendorDirectory({ vendors }: { vendors: AdminVendor[] }) {
                 "Vendor type",
                 "Location",
                 "Listing visibility",
-                "Storefront",
+                "Actions",
               ].map((label) => (
                 <TableHead key={label} scope="col">
                   {label}
@@ -107,7 +107,11 @@ export function VendorDirectory({ vendors }: { vendors: AdminVendor[] }) {
                   <strong>{vendor.businessName}</strong>
                   <small>{vendor.outletName}</small>
                 </TableHead>
-                <TableCell>{VENDOR_TYPES[vendor.vendorType]}</TableCell>
+                <TableCell>
+                  {vendor.vendorType
+                    ? VENDOR_TYPES[vendor.vendorType]
+                    : "Not recorded"}
+                </TableCell>
                 <TableCell>
                   {[vendor.neighbourhood, vendor.city]
                     .filter(Boolean)
@@ -119,18 +123,27 @@ export function VendorDirectory({ vendors }: { vendors: AdminVendor[] }) {
                   </StatusPill>
                 </TableCell>
                 <TableCell>
-                  {vendor.published ? (
+                  <div className={styles.actions}>
                     <Link
                       className={styles.link}
-                      href={"/business/" + encodeURIComponent(vendor.slug)}
-                      aria-label={"View storefront for " + vendor.businessName}
+                      href={"/admin/vendors/" + encodeURIComponent(vendor.slug)}
+                      aria-label={"View details for " + vendor.businessName}
                     >
-                      View storefront{" "}
-                      <ArrowUpRight size={14} aria-hidden="true" />
+                      View details
                     </Link>
-                  ) : (
-                    "—"
-                  )}
+                    {vendor.published && (
+                      <Link
+                        className={styles.link}
+                        href={"/business/" + encodeURIComponent(vendor.slug)}
+                        aria-label={
+                          "View storefront for " + vendor.businessName
+                        }
+                      >
+                        View storefront{" "}
+                        <ArrowUpRight size={14} aria-hidden="true" />
+                      </Link>
+                    )}
+                  </div>
                 </TableCell>
               </TableRow>
             ))}

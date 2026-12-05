@@ -9,12 +9,7 @@ export default async function VendorSignInPage({
   searchParams,
 }: PageProps<"/vendor/sign-in">) {
   const vendor = await getVendorSession();
-  if (vendor)
-    redirect(
-      vendor.selectedWorkspaceId
-        ? vendorHomePath(vendor.role)
-        : "/vendor/workspaces",
-    );
+  if (vendor) redirect(vendorHomePath(vendor.role));
   const { account } = await searchParams;
   return (
     <VendorAuthForm

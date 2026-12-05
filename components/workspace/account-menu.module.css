@@ -1,0 +1,123 @@
+.account {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--ob-ink, #17233e);
+}
+.account:hover,
+.account[data-state="open"] {
+  background: #f2f4f9;
+}
+.accountAvatar {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+.accountAvatar > [role="img"] {
+  position: absolute;
+  inset-inline-end: -2px;
+  bottom: -1px;
+  border-radius: 50%;
+  background: white;
+}
+.accountName {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .accountName {
+    display: block;
+    max-width: clamp(100px, 12vw, 180px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ob-ink);
+  }
+}
+.popover {
+  width: min(292px, calc(100vw - 24px));
+  max-height: var(--radix-popover-content-available-height);
+  overflow: auto;
+  padding: 14px;
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 6px 20px rgb(16 30 60 / 8%);
+  font:
+    400 14px/1.45 "OpenBuka Inter",
+    system-ui,
+    sans-serif;
+  color: #17233e;
+}
+.popoverHeading {
+  color: #101a38;
+  font-weight: 650;
+}
+.accountIdentity {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.popoverNote {
+  color: #526487;
+  overflow-wrap: anywhere;
+  margin-top: 2px;
+  font-size: 13px;
+}
+.accountLinks {
+  display: grid;
+  gap: 2px;
+  margin-top: 10px;
+  border-top: 1px solid #e6eaf1;
+  padding-top: 6px;
+}
+.accountLinks > :is(a, button) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  min-height: 42px;
+  padding: 8px;
+  border-radius: 8px;
+}
+.accountLinks > :is(a, button):hover,
+.accountLinks > a[aria-current="page"] {
+  background: #f3f5fa;
+}
+.role {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 8px;
+  min-height: 24px;
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: #fff3e9;
+  color: #a93b04;
+  font-size: 11px;
+  font-weight: 650;
+  text-transform: uppercase;
+}
+.accountLinks > form {
+  display: grid;
+  margin-top: 6px;
+}
+.popover :is(a, button):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+@media (max-width: 580px) {
+  .chevron {
+    display: none;
+  }
+}

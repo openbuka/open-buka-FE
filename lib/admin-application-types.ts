@@ -8,6 +8,8 @@ export const applicationStatusLabels = {
 } as const;
 
 export type ApplicationStatus = keyof typeof applicationStatusLabels;
+export type AdminReviewAction = Exclude<ApplicationStatus, "submitted">;
+export type AdminActivityFilter = "all" | AdminReviewAction;
 export type VendorApplicationReview = {
   status: ApplicationStatus;
   note: string;
@@ -23,9 +25,10 @@ export type AdminApplication = VendorApplicationReview & {
 };
 export type AdminActivity = {
   id: string;
+  applicationId: string;
   businessName: string;
   fromStatus: ApplicationStatus;
-  toStatus: ApplicationStatus;
+  toStatus: AdminReviewAction;
   actor: string;
   note: string;
   createdAt: string;

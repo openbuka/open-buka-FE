@@ -5,7 +5,6 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import {
-  PREVIEW_EMAIL,
   VENDOR_ROLES,
   VENDOR_TYPES,
   type VendorAuthState,
@@ -19,6 +18,7 @@ import {
   lookupVendorSession,
   revokeVendorSession,
   selectVendorWorkspace,
+  setVendorDefaultWorkspace,
   setVendorAvailability,
   verifyVendorCode as verifyIdentityCode,
 } from "@/lib/vendor-identity";
@@ -50,12 +50,12 @@ export async function requestVendorCode(
 ): Promise<VendorAuthState> {
   const email = field(data, "email").toLowerCase();
   const purpose = field(data, "purpose");
-  if (email !== PREVIEW_EMAIL) {
-    return { fieldErrors: { email: `Use ${PREVIEW_EMAIL} for this preview.` } };
+  if (email.length > 254 || !z.email().safeParse(email).success) {
+    return { fieldErrors: { email: "Enter a valid email address." } };
   }
-  let challenge: ReturnType<typeof issueVendorCode>;
+  let challenge: Awaited<ReturnType<typeof issueVendorCode>>;
   if (purpose === "sign-in") {
-    challenge = issueVendorCode({ email, purpose });
+    challenge = await issueVendorCode({ email, purpose });
   } else if (purpose === "register") {
     const vendorType = field(data, "vendorType");
     const role = field(data, "role");
@@ -66,12 +66,11 @@ export async function requestVendorCode(
     if (businessName.length < 2 || businessName.length > 80) {
       return {
         fieldErrors: {
-          businessName:
-            "Enter a sample business name between 2 and 80 characters.",
+          businessName: "Enter a business name between 2 and 80 characters.",
         },
       };
     }
-    challenge = issueVendorCode({
+    challenge = await issueVendorCode({
       email,
       purpose,
       vendorType,
@@ -81,7 +80,19 @@ export async function requestVendorCode(
   } else {
     return { error: "Choose sign in or register a business to continue." };
   }
-  if (!challenge.ok) return { error: "Check your details and try again." };
+  if (!challenge.ok) {
+    if (challenge.reason === "email")
+      return {
+        fieldErrors: {
+          email: "Use the work email linked to your vendor account.",
+        },
+      };
+    if (challenge.reason === "unavailable")
+      return { error: "Email sign-in is unavailable. Please try again later." };
+    if (challenge.reason === "throttled")
+      return { error: "Please wait before requesting another code." };
+    return { error: "Check your details and try again." };
+  }
   const jar = await cookies();
   cancelVendorCode(jar.get(CHALLENGE_COOKIE)?.value);
   jar.set(CHALLENGE_COOKIE, challenge.challengeId, {
@@ -90,7 +101,7 @@ export async function requestVendorCode(
   });
   return {
     challengeId: challenge.challengeId,
-    delivery: "preview",
+    delivery: challenge.delivery,
     resendAt: Date.now() + 30_000,
   };
 }
@@ -109,31 +120,38 @@ export async function verifyVendorCode(
   const code = field(data, "code");
   if (!/^\d{6}$/.test(code))
     return { fieldErrors: { code: "Enter all six digits." } };
-  const verified = verifyIdentityCode({
+  const verified = await verifyIdentityCode({
     challengeId,
     code,
     currentToken: jar.get(SESSION_COOKIE)?.value,
     storefrontKey: jar.get(STOREFRONT_OWNER_COOKIE)?.value,
   });
   if (!verified.ok) {
+    if (verified.reason === "unavailable")
+      return { error: "Email sign-in is unavailable. Please try again later." };
     if (verified.reason === "throttled")
       return { error: "Too many attempts. Request a fresh code to continue." };
+    if (verified.reason === "suspended")
+      return {
+        error: "This vendor account is suspended. Contact OpenBuka for help.",
+      };
     if (verified.reason === "no-access")
       return { error: "No vendor workspace is available for this account." };
     return {
-      fieldErrors: { code: "Check the preview code or request a fresh one." },
+      fieldErrors: { code: "Check the code or request a fresh one." },
     };
   }
-  jar.set(STOREFRONT_OWNER_COOKIE, verified.storefrontKey, {
-    ...vendorCookieOptions,
-    maxAge: 31536000,
-  });
+  if (verified.storefrontKey)
+    jar.set(STOREFRONT_OWNER_COOKIE, verified.storefrontKey, {
+      ...vendorCookieOptions,
+      maxAge: 31536000,
+    });
   jar.set(SESSION_COOKIE, verified.token, {
     ...vendorCookieOptions,
     expires: verified.expiresAt,
   });
   jar.set(CHALLENGE_COOKIE, "", { ...vendorCookieOptions, maxAge: 0 });
-  redirect("/vendor/workspaces");
+  redirect(vendorHomePath(verified.role));
 }
 
 async function chooseWorkspace(workspaceId: string) {
@@ -154,6 +172,20 @@ export async function openVendorWorkspace(data: FormData) {
 export async function switchVendorWorkspace(workspaceId: string) {
   if (!(await chooseWorkspace(workspaceId))) {
     return { error: "This workspace is no longer available to your account." };
+  }
+  revalidateVendorWorkspace();
+  return { error: null };
+}
+
+export async function setWorkspaceDefault(workspaceId: string, pin: boolean) {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (
+    typeof pin !== "boolean" ||
+    !setVendorDefaultWorkspace(token, workspaceId, pin)
+  ) {
+    return {
+      error: "Your workspace has changed. Reopen the switcher and try again.",
+    };
   }
   revalidateVendorWorkspace();
   return { error: null };

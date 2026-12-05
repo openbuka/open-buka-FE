@@ -2,10 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, ChevronRight, Settings, Store } from "lucide-react";
+import { ChevronDown, ChevronRight, Settings } from "lucide-react";
 import { signOutVendor } from "@/app/vendor/actions";
-import { VendorSignOutButton } from "./sign-out-button";
+import { WorkspaceAccountMenu } from "@/components/workspace/account-menu";
+import menuStyles from "@/components/workspace/account-menu.module.css";
 import { NativeSelect } from "@/components/ui/native-select";
+import { WorkspaceBreadcrumb } from "@/components/workspace/breadcrumb";
 import {
   Popover,
   PopoverClose,
@@ -32,6 +34,7 @@ export type VendorChromeData = Pick<
   | "orders"
   | "workspaces"
   | "selectedWorkspaceId"
+  | "preferredWorkspaceId"
 >;
 
 const artwork = "/images/vendor-shell";
@@ -209,7 +212,7 @@ function OrderNotifications({
         </button>
       </PopoverTrigger>
       <PopoverContent
-        className={styles.popover}
+        className={menuStyles.popover}
         align="end"
         aria-label="Order notifications"
         onCloseAutoFocus={(event) => {
@@ -230,7 +233,7 @@ function OrderNotifications({
           destination.current = null;
         }}
       >
-        <p className={styles.popoverHeading}>Order notifications</p>
+        <p className={menuStyles.popoverHeading}>Order notifications</p>
         {orders.length ? (
           <ul className={styles.alerts}>
             {orders.map((order) => (
@@ -257,13 +260,13 @@ function OrderNotifications({
             ))}
           </ul>
         ) : (
-          <p className={styles.popoverNote}>
+          <p className={menuStyles.popoverNote}>
             {muted
               ? "Your order notifications are paused."
               : "No matching order updates at this outlet."}
           </p>
         )}
-        <div className={styles.accountLinks}>
+        <div className={menuStyles.accountLinks}>
           <PopoverClose asChild>
             <Link
               href="/vendor/settings/notifications"
@@ -299,14 +302,10 @@ export function VendorTopbar({
   switcherOpen: boolean;
   onSwitcherOpenChange: (open: boolean) => void;
 }) {
-  const leavingAccountMenu = useRef(false);
   const { profile, verification } = vendor.settings;
   const accountName = [profile.firstName, profile.lastName]
     .filter(Boolean)
     .join(" ");
-  const accountLabel = accountName
-    ? `Account menu for ${accountName}`
-    : "Account menu";
   const isDashboard = section.key === "dashboard";
   const canViewOrders =
     vendor.role !== "finance" && vendor.role !== "catalogue";
@@ -355,17 +354,15 @@ export function VendorTopbar({
             )}
           </h1>
           {!isDashboard && (
-            <nav aria-label="Breadcrumb" className={styles.crumbs}>
-              <ol>
-                <li>{workspacePicker}</li>
-                {hasDashboard && (
-                  <li>
-                    <Link href="/vendor/dashboard">Dashboard</Link>
-                  </li>
-                )}
-                <li aria-current="page">{section.label}</li>
-              </ol>
-            </nav>
+            <WorkspaceBreadcrumb>
+              <li>{workspacePicker}</li>
+              {hasDashboard && (
+                <li>
+                  <Link href="/vendor/dashboard">Dashboard</Link>
+                </li>
+              )}
+              <li aria-current="page">{section.label}</li>
+            </WorkspaceBreadcrumb>
           )}
         </div>
       </div>
@@ -389,87 +386,28 @@ export function VendorTopbar({
             openTicket={openTicket}
           />
         )}
-        <Popover>
-          <PopoverTrigger asChild>
-            <button
-              type="button"
-              aria-label={
-                verification?.status === "verified"
-                  ? accountLabel + ", verified account"
-                  : accountLabel
-              }
-              className={styles.account}
-            >
-              <span className={styles.accountAvatar}>
-                <VendorProfileAvatar
-                  settings={vendor.settings}
-                  size={47}
-                  className={styles.avatar}
-                />
-                <VerifiedAccountBadge verification={verification} />
-              </span>
-              <span className={styles.accountName}>
-                {accountName || "Account"}
-              </span>
-              <Image
-                src={`${artwork}/chevron.svg`}
-                className={styles.chevron}
-                width={16}
-                height={16}
-                alt=""
-              />
-            </button>
-          </PopoverTrigger>
-          <PopoverContent
-            className={styles.popover}
-            align="end"
-            aria-label="Account menu"
-            onCloseAutoFocus={(event) => {
-              if (leavingAccountMenu.current) {
-                event.preventDefault();
-                leavingAccountMenu.current = false;
-              }
-            }}
-          >
-            <p className={`${styles.popoverHeading} ${styles.accountIdentity}`}>
-              <span>{accountName || vendor.businessName}</span>
+        <WorkspaceAccountMenu
+          name={accountName}
+          fallbackName={vendor.businessName}
+          email={profile.email}
+          role={VENDOR_ROLES[vendor.role]}
+          avatar={
+            <VendorProfileAvatar
+              settings={vendor.settings}
+              size={47}
+              className={styles.avatar}
+            />
+          }
+          verifiedBadge={
+            verification?.status === "verified" && (
               <VerifiedAccountBadge verification={verification} />
-            </p>
-            <p className={styles.accountEmail}>
-              {vendor.settings.profile.email}
-            </p>
-            <span className={styles.role}>{VENDOR_ROLES[vendor.role]}</span>
-            <div className={styles.accountLinks}>
-              <PopoverClose asChild>
-                <Link
-                  href="/vendor/settings"
-                  aria-label={`Account settings for ${vendor.businessName}`}
-                  onNavigate={() => {
-                    leavingAccountMenu.current =
-                      window.location.pathname !== "/vendor/settings";
-                  }}
-                >
-                  <Settings size={17} aria-hidden="true" /> Account settings
-                </Link>
-              </PopoverClose>
-              <PopoverClose asChild>
-                <button
-                  type="button"
-                  aria-haspopup="dialog"
-                  onClick={() => {
-                    leavingAccountMenu.current = true;
-                    onSwitcherOpenChange(true);
-                  }}
-                >
-                  <Store size={17} aria-hidden="true" /> Switch workspace
-                </button>
-              </PopoverClose>
-              <form action={signOutVendor}>
-                <VendorSignOutButton />
-              </form>
-            </div>
-          </PopoverContent>
-        </Popover>
+            )
+          }
+          settingsHref="/vendor/settings"
+          settingsLabel={`Account settings for ${vendor.businessName}`}
+          onSwitchWorkspace={() => onSwitcherOpenChange(true)}
+          signOutAction={signOutVendor}
+        />
       </div>
     </header>
   );

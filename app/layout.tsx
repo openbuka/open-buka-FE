@@ -54,25 +54,27 @@ export default function RootLayout({
       {/* Grammarly can inject body attributes before React hydrates. */}
       <body suppressHydrationWarning>
         <Providers>
-          <SiteShell
-            header={
-              <Header
-                accountLabel={
-                  <Suspense fallback="Sign in">
-                    <FoodieAccountLabel />
-                  </Suspense>
-                }
-              />
-            }
-            footer={
-              <>
-                <Footer />
-                <CartDrawer />
-              </>
-            }
-          >
-            {children}
-          </SiteShell>
+          <Suspense fallback={children}>
+            <SiteShell
+              header={
+                <Header
+                  accountLabel={
+                    <Suspense fallback="Sign in">
+                      <FoodieAccountLabel />
+                    </Suspense>
+                  }
+                />
+              }
+              footer={
+                <>
+                  <Footer />
+                  <CartDrawer />
+                </>
+              }
+            >
+              {children}
+            </SiteShell>
+          </Suspense>
         </Providers>
       </body>
     </html>

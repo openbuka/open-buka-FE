@@ -2,14 +2,18 @@
 
 import Link from "next/link";
 import {
+  useId,
   useRef,
   useState,
   useTransition,
   type KeyboardEvent,
   type ReactElement,
 } from "react";
-import { Check, Plus, Store } from "lucide-react";
-import { switchVendorWorkspace } from "@/app/vendor/actions";
+import { Check, Pin, Plus, Store } from "lucide-react";
+import {
+  setWorkspaceDefault,
+  switchVendorWorkspace,
+} from "@/app/vendor/actions";
 import {
   Popover,
   PopoverContent,
@@ -41,7 +45,10 @@ export function VendorWorkspaceSwitcher({
   onOpenChange,
   align = "start",
 }: {
-  vendor: Pick<DashboardVendor, "selectedWorkspaceId" | "workspaces">;
+  vendor: Pick<
+    DashboardVendor,
+    "selectedWorkspaceId" | "preferredWorkspaceId" | "workspaces"
+  >;
   children: ReactElement;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -50,6 +57,8 @@ export function VendorWorkspaceSwitcher({
   const [localOpen, setLocalOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const pinned = vendor.preferredWorkspaceId === vendor.selectedWorkspaceId;
+  const defaultLabelId = useId();
   const activeOption = useRef<HTMLButtonElement>(null);
   const requestedWorkspace = useRef<string | null>(null);
   function changeOpen(next: boolean) {
@@ -71,6 +80,17 @@ export function VendorWorkspaceSwitcher({
         requestedWorkspace.current = null;
         setError(result.error);
       }
+    });
+  }
+  function changeDefault() {
+    if (pending) return;
+    setError(null);
+    startTransition(async () => {
+      const result = await setWorkspaceDefault(
+        vendor.selectedWorkspaceId,
+        !pinned,
+      );
+      setError(result.error);
     });
   }
   return (
@@ -122,6 +142,11 @@ export function VendorWorkspaceSwitcher({
                   ref={current ? activeOption : undefined}
                   aria-current={current || undefined}
                   aria-label={`${workspace.businessName}, ${workspace.outletName}, ${role}`}
+                  aria-describedby={
+                    vendor.preferredWorkspaceId === workspace.id
+                      ? defaultLabelId
+                      : undefined
+                  }
                   aria-disabled={pending || undefined}
                   onClick={() => choose(workspace.id)}
                 >
@@ -133,6 +158,11 @@ export function VendorWorkspaceSwitcher({
                     <span>
                       {workspace.businessName} · {role}
                     </span>
+                    {vendor.preferredWorkspaceId === workspace.id && (
+                      <span id={defaultLabelId} className={styles.defaultLabel}>
+                        Sign-in default
+                      </span>
+                    )}
                   </span>
                   {current && (
                     <Check
@@ -148,7 +178,7 @@ export function VendorWorkspaceSwitcher({
         </ul>
         {pending && (
           <p role="status" className={styles.message}>
-            Switching workspace…
+            Updating workspace…
           </p>
         )}
         {error && (
@@ -157,6 +187,12 @@ export function VendorWorkspaceSwitcher({
           </p>
         )}
         <div className={styles.footer}>
+          {vendor.workspaces.length > 1 && (
+            <button type="button" disabled={pending} onClick={changeDefault}>
+              <Pin size={16} aria-hidden="true" />{" "}
+              {pinned ? "Use last opened workspace" : "Set as sign-in default"}
+            </button>
+          )}
           <Link href="/vendor/sign-up">
             <Plus size={16} aria-hidden="true" /> Register a new business
           </Link>

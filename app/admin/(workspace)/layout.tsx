@@ -4,8 +4,12 @@ import { requireAdminSession } from "@/lib/admin-session";
 import AdminLoading from "../loading";
 
 async function SignedInWorkspace({ children }: { children: ReactNode }) {
-  const { email } = await requireAdminSession();
-  return <AdminShell email={email}>{children}</AdminShell>;
+  const { email, name } = await requireAdminSession();
+  return (
+    <AdminShell email={email} name={name}>
+      {children}
+    </AdminShell>
+  );
 }
 
 export default function AdminWorkspaceLayout({

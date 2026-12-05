@@ -7,17 +7,12 @@ export default async function VendorWorkspacesPage() {
   const vendor = await requireVendorSession();
   return (
     <VendorWorkspacePicker
-      key={
-        vendor.selectedWorkspaceId ?? vendor.preferredWorkspaceId ?? vendor.id
-      }
+      key={vendor.selectedWorkspaceId}
       vendor={{
-        authPurpose: vendor.authPurpose,
         businessName: vendor.businessName,
         email: vendor.email,
         vendorType: vendor.vendorType,
         workspaces: vendor.workspaces,
-        requestedRole: vendor.requestedRole,
-        preferredWorkspaceId: vendor.preferredWorkspaceId,
         selectedWorkspaceId: vendor.selectedWorkspaceId,
       }}
     />

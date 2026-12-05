@@ -6,7 +6,10 @@ import { refresh } from "next/cache";
 import { cookies } from "next/headers";
 import sharp from "sharp";
 import { z } from "zod";
-import { getVendorSettingsState } from "@/lib/vendor-identity";
+import {
+  getVendorSettingsState,
+  saveVendorProfile,
+} from "@/lib/vendor-identity";
 import {
   revalidateVendorWorkspace,
   SESSION_COOKIE,
@@ -86,7 +89,8 @@ function fieldError(field: string, message: string): SettingsActionResult {
 export async function saveVendorProfileAction(
   data: FormData,
 ): Promise<SettingsActionResult> {
-  const state = getVendorSettingsState(await sessionToken());
+  const token = await sessionToken();
+  const state = getVendorSettingsState(token);
   if (!state) return expired;
   if (Number(data.get("version")) !== state.values.profileVersion)
     return stale();
@@ -112,12 +116,11 @@ export async function saveVendorProfileAction(
       country === data.get("phoneCountry") &&
       phone.startsWith("+" + callingCode),
   );
-  state.values.profile = {
+  const updated = saveVendorProfile(token, {
     ...profile.data,
     phoneCountry: selected?.country ?? phoneDraftFromValue(phone).country,
-  };
-  state.values.profileVersion++;
-  return saved();
+  });
+  return updated ? saved() : expired;
 }
 
 function acceptedFile(data: FormData, key: string) {

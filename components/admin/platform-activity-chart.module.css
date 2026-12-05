@@ -1,0 +1,232 @@
+.card {
+  min-width: 0;
+  container-type: inline-size;
+  padding: clamp(17px, 2vw, 30px);
+  --activity-ink: #16223a;
+}
+.header h2 {
+  margin: 0;
+  color: var(--activity-ink);
+  font:
+    650 clamp(18px, 1.5vw, 22px) / 1.25 var(--font-space),
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.035em;
+}
+.header p,
+.details p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--ob-muted);
+}
+.series button,
+.details summary {
+  cursor: pointer;
+}
+.series {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr 1fr 1.3fr;
+  margin-block: 20px 8px;
+  border-bottom: 1px solid var(--card-border);
+}
+.card [data-metric="orders"] {
+  --series-color: #b94c14;
+}
+.card [data-metric="registrations"] {
+  --series-color: #3467a4;
+}
+.card [data-metric="reviews"] {
+  --series-color: #26745d;
+}
+.card [data-metric="orderValue"] {
+  --series-color: #79558a;
+}
+.series button {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 3px;
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  padding: 9px 14px 13px 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  text-align: left;
+  color: var(--activity-ink);
+  font-variant-numeric: tabular-nums;
+}
+.series button + button {
+  padding-left: 12px;
+}
+.series button[aria-pressed="true"] {
+  border-bottom-color: var(--series-color);
+}
+.series button:hover {
+  background: #f8f9fa;
+}
+.series span {
+  color: #505e72;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.series strong {
+  font:
+    650 22px/1.15 var(--font-space),
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.plotWrap {
+  padding: 16px 4px 30px 34px;
+}
+.plotWrap[data-metric="orderValue"] {
+  padding-inline-start: 46px;
+}
+.plot {
+  height: clamp(135px, 14vw, 183px);
+  position: relative;
+  font-variant-numeric: tabular-nums;
+}
+.gridline {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px dashed #d9dfe7;
+}
+.gridline:first-child {
+  border-top: 1px solid #c6cfda;
+}
+.gridline span,
+.tick {
+  position: absolute;
+  white-space: nowrap;
+  font-size: 11px;
+  color: #56647a;
+}
+.gridline span {
+  right: calc(100% + 7px);
+  top: -1px;
+  transform: translateY(-50%);
+}
+.bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+.column {
+  flex: 1 1 0;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.column:hover {
+  background: rgb(18 32 57 / 3%);
+}
+.bar {
+  width: min(65%, 50px);
+  border-radius: 3px 3px 0 0;
+  background: var(--series-color);
+}
+.tick {
+  top: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.column:last-child .tick {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+.column:first-child .tick {
+  left: 0;
+  right: auto;
+  transform: none;
+}
+.zero {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max-content;
+  max-width: 100%;
+  transform: translate(-50%, -50%);
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: white;
+  color: var(--ob-muted);
+  text-align: center;
+  font-size: 12px;
+}
+.details {
+  border-top: 1px solid var(--card-border);
+  padding-top: 7px;
+}
+.details summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  color: #35445d;
+  font-size: 12px;
+  font-weight: 600;
+  list-style: none;
+}
+.details summary::-webkit-details-marker {
+  display: none;
+}
+.details[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.scroll {
+  overflow: auto;
+  max-height: 245px;
+}
+.scroll table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--activity-ink);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.scroll th,
+.scroll td {
+  border-bottom: 1px solid var(--card-border);
+  padding: 7px 5px;
+  text-align: right;
+}
+.scroll th:first-child {
+  text-align: left;
+}
+.scroll th {
+  font-weight: 550;
+}
+.scroll thead th {
+  position: sticky;
+  top: 0;
+  background: #f5f6f8;
+}
+@container (max-width: 550px) {
+  .series button {
+    padding-right: 5px;
+  }
+  .series button:nth-child(odd) {
+    padding-left: 0;
+  }
+  .series {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width: 470px) {
+  .tick[data-narrow="false"] {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .bar {
+    background: CanvasText;
+  }
+  .series button[aria-pressed="true"] {
+    outline: 1px solid SelectedItem;
+  }
+}

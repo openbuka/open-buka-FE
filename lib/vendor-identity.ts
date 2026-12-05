@@ -1,8 +1,25 @@
 import "server-only";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
+import {
+  foodieAuthRequest as emailAuthRequest,
+  foodieUserSchema,
+} from "./foodie-session";
+import {
+  deleteVendorOwner,
+  managedOwnerKey,
+  managedVendorForLogin,
+  retiredVendorOwner,
+  saveManagedContactEmail,
+  vendorContact,
+} from "./managed-vendors";
 import * as listings from "./storefront-repository";
 import {
-  weekdays,
+  getAccountAccessVersion,
+  recordVerifiedAccount,
+  rememberVendorWorkspace,
+  vendorWorkspacePreference,
+} from "./user-registry";
+import {
   withinOpeningHours,
   type PublicStorefront,
   type StorefrontSettings,
@@ -46,18 +63,15 @@ import {
   type VendorOrderPayment,
 } from "@/lib/vendor-orders";
 
-// A disposable preview adapter. The work email and code identify only sample
-// data. Real authentication and membership checks belong to the vendor API.
+// Device-owned previews and email-verified vendor accounts have distinct identity namespaces.
 export type VendorIdentity = {
   id: string;
   displayName: string | null;
   email: string;
   settings: VendorSettings;
   businessName: string;
-  authPurpose: "register" | "sign-in";
   vendorType: VendorType;
   isNewBusiness: boolean;
-  requestedRole: VendorRole;
   role: VendorRole;
   outletName: string;
   outletOpen: boolean;
@@ -68,7 +82,7 @@ export type VendorIdentity = {
   teamMembers: VendorTeamMember[];
   workspaces: VendorWorkspace[];
   preferredWorkspaceId: string | null;
-  selectedWorkspaceId: string | null;
+  selectedWorkspaceId: string;
 };
 
 type Registration = {
@@ -80,15 +94,16 @@ type CodeRequest = { email: string } & (
   { purpose: "sign-in" } | (Registration & { role: VendorRole })
 );
 type Challenge = {
+  managed?: { id: string; version: number; email: string };
   attemptsLeft: number;
   expires: number;
 } & ({ purpose: "sign-in" } | (Registration & { requestedRole: VendorRole }));
 type Session = {
+  loginEmail?: string;
   vendorId: string;
   storefrontKey?: string;
-  authPurpose?: VendorIdentity["authPurpose"];
+  accessVersion?: number;
   vendorType: VendorType;
-  requestedRole: VendorRole;
   isNewBusiness: boolean;
   // Businesses added to the original preview each have their own vendor type.
   registeredOutlets?: Map<string, VendorType>;
@@ -157,10 +172,39 @@ function current<T extends { expires: number }>(
   return entry;
 }
 
-export function issueVendorCode(input: CodeRequest) {
-  if (input.email.trim().toLowerCase() !== PREVIEW_EMAIL) {
-    return { ok: false, reason: "invalid" } as const;
+function signInWorkspace(workspaces: VendorWorkspace[], owner: string) {
+  const { pinned, last } = vendorWorkspacePreference(owner);
+  return (
+    workspaces.find(({ id }) => id === pinned) ??
+    workspaces.find(({ id }) => id === last) ??
+    workspaces[0]
+  );
+}
+
+function activeVendorSession(token: string | undefined) {
+  const session = current(store.sessions, token);
+  if (!session?.storefrontKey || !session.workspaces.length) return;
+  const owner = digest(session.storefrontKey);
+  const version = getAccountAccessVersion("vendor", owner);
+  if (version !== (session.accessVersion ?? 0)) {
+    revokeVendorSession(token);
+    return;
   }
+  // Sessions issued before direct sign-in may still be waiting at the old picker.
+  if (
+    !session.workspaces.some(({ id }) => id === session.selectedWorkspaceId)
+  ) {
+    session.selectedWorkspaceId = signInWorkspace(session.workspaces, owner).id;
+  }
+  return session;
+}
+
+export async function issueVendorCode(input: CodeRequest) {
+  const email = input.email.trim().toLowerCase();
+  const managed =
+    email === PREVIEW_EMAIL ? undefined : managedVendorForLogin(email);
+  if (email !== PREVIEW_EMAIL && !managed)
+    return { ok: false, reason: "email" } as const;
   const expires = Date.now() + codeLifetime;
   const validity = { expires, attemptsLeft: 5 };
   let challenge: Challenge;
@@ -185,15 +229,31 @@ export function issueVendorCode(input: CodeRequest) {
   } else {
     return { ok: false, reason: "invalid" } as const;
   }
+  if (managed) {
+    const response = await emailAuthRequest("otp", {
+      body: { email, create_user: true },
+    });
+    if (!response?.ok)
+      return {
+        ok: false,
+        reason: response?.status === 429 ? "throttled" : "unavailable",
+      } as const;
+    challenge.managed = { ...managed, email };
+  }
   const challengeId = issueToken(store.challenges, challenge);
-  return { ok: true, challengeId, expiresAt: new Date(expires) } as const;
+  return {
+    ok: true,
+    challengeId,
+    delivery: managed ? "email" : "preview",
+    expiresAt: new Date(expires),
+  } as const;
 }
 
 export function cancelVendorCode(challengeId: string | undefined) {
   if (challengeId) store.challenges.delete(digest(challengeId));
 }
 
-export function verifyVendorCode({
+export async function verifyVendorCode({
   challengeId,
   code,
   currentToken,
@@ -206,8 +266,32 @@ export function verifyVendorCode({
 }) {
   const challenge = current(store.challenges, challengeId);
   if (!challenge) return { ok: false, reason: "invalid" } as const;
-  if (code !== PREVIEW_CODE) {
-    challenge.attemptsLeft--;
+  const managed = challenge.managed;
+  if (challenge.attemptsLeft <= 0)
+    return { ok: false, reason: "throttled" } as const;
+  challenge.attemptsLeft--;
+  let verified = false;
+  if (managed) {
+    const response = await emailAuthRequest("verify", {
+      body: { email: managed.email, token: code, type: "email" },
+    });
+    if (response?.status === 429)
+      return { ok: false, reason: "throttled" } as const;
+    if (!response || response.status >= 500)
+      return { ok: false, reason: "unavailable" } as const;
+    if (response.ok) {
+      const body = await response.json().catch(() => null);
+      const user = foodieUserSchema.safeParse(body?.user);
+      verified = Boolean(
+        body?.access_token && user.success && user.data.email === managed.email,
+      );
+    }
+    if (current(store.challenges, challengeId) !== challenge)
+      return { ok: false, reason: "invalid" } as const;
+  } else {
+    verified = code === PREVIEW_CODE;
+  }
+  if (!verified) {
     if (challenge.attemptsLeft === 0) {
       cancelVendorCode(challengeId);
       return { ok: false, reason: "throttled" } as const;
@@ -216,19 +300,23 @@ export function verifyVendorCode({
   }
   const registering = challenge.purpose === "register";
   const vendorType = registering ? challenge.vendorType : "restaurant";
-  const existing = registering
-    ? current(store.sessions, currentToken)
-    : undefined;
-  // Every preview visitor shares an email. Restore only this browser’s saved kitchens after OTP.
-  const retainedKey =
-    storefrontKey && /^[A-Za-z0-9_-]{43}$/.test(storefrontKey)
-      ? storefrontKey
+  const previousSession = activeVendorSession(currentToken);
+  const previousKey = previousSession?.storefrontKey;
+  const deviceKey =
+    previousKey && !previousSession?.loginEmail ? previousKey : storefrontKey;
+  const previewKey =
+    deviceKey &&
+    /^[A-Za-z0-9_-]{43}$/.test(deviceKey) &&
+    !retiredVendorOwner(digest(deviceKey))
+      ? deviceKey
       : undefined;
-  const ownerKey =
-    existing?.storefrontKey ??
-    retainedKey ??
-    randomBytes(32).toString("base64url");
-  const restored = listings.storefrontsForOwner(digest(ownerKey));
+  const ownerKey = managed
+    ? managedOwnerKey(managed.id)
+    : (previewKey ?? randomBytes(32).toString("base64url"));
+  const existing =
+    registering && previousKey === ownerKey ? previousSession : undefined;
+  const owner = digest(ownerKey);
+  const restored = listings.storefrontsForOwner(owner);
   const registeredOutlets = new Map(existing?.registeredOutlets);
   for (const saved of restored) {
     if (saved.workspace.id.endsWith("-main"))
@@ -253,7 +341,7 @@ export function verifyVendorCode({
       ...restored
         .filter((row) => registeredOutlets.has(row.workspace.id))
         .map((row) => row.workspace),
-      ...(!restoredId || restoredId === "preview-restaurant"
+      ...(!managed && (!restoredId || restoredId === "preview-restaurant")
         ? getPreviewWorkspaces(vendorType)
         : []),
     ];
@@ -264,18 +352,17 @@ export function verifyVendorCode({
   }
   const expires = Date.now() + sessionLifetime;
   const session: Session = {
+    loginEmail: managed?.email,
     storefrontKey: ownerKey,
     vendorId:
       existing?.vendorId ??
       restoredId ??
       (registering ? randomUUID() : `preview-${vendorType}`),
-    authPurpose: challenge.purpose,
     vendorType: existing?.vendorType ?? vendorType,
-    requestedRole: registering ? challenge.requestedRole : workspaces[0].role,
     isNewBusiness: existing?.isNewBusiness ?? registering,
     registeredOutlets,
     workspaces,
-    selectedWorkspaceId: null,
+    selectedWorkspaceId: workspaces[0].id,
     ordersByOutlet: existing?.ordersByOutlet,
     menusByOutlet: existing?.menusByOutlet,
     teamsByOutlet: existing?.teamsByOutlet,
@@ -286,17 +373,38 @@ export function verifyVendorCode({
       : new Set(registering ? [] : workspaces.map(({ id }) => id)),
     expires,
   };
-  if (registering) {
-    const workspace = workspaces[0];
-    listings.inStorefrontTransaction(() => {
-      const draft = newStorefrontData(session, workspace);
-      listings.saveStorefront(digest(ownerKey), draft, () => ({
+  const workspace = listings.inStorefrontTransaction(() => {
+    // Recheck ownership and access under the write lock after verifying the email code.
+    if (retiredVendorOwner(owner)) return null;
+    const resolved = managed && managedVendorForLogin(managed.email);
+    if (
+      managed &&
+      (resolved?.id !== managed.id || resolved.version !== managed.version)
+    )
+      return null;
+    const version = resolved?.version ?? recordVerifiedAccount("vendor", owner);
+    if (version === null) return null;
+    // Read the preference under the write lock so a simultaneous switch can't be lost.
+    const selected = registering
+      ? workspaces[0]
+      : signInWorkspace(workspaces, owner);
+    session.selectedWorkspaceId = selected.id;
+    session.accessVersion = version;
+    rememberVendorWorkspace(owner, selected.id);
+    if (registering) {
+      const draft = newStorefrontData(session, workspaces[0]);
+      listings.saveStorefront(owner, draft, () => ({
         menu: [],
         orders: [],
         receipts: new Map(),
       }));
       listings.recordVendorRegistration(draft.settings.slug);
-    });
+    }
+    return selected;
+  });
+  if (!workspace) {
+    cancelVendorCode(challengeId);
+    return { ok: false, reason: "suspended" } as const;
   }
   const token = issueToken(store.sessions, session);
   cancelVendorCode(challengeId);
@@ -304,21 +412,29 @@ export function verifyVendorCode({
   return {
     ok: true,
     token,
-    storefrontKey: ownerKey,
+    role: workspace.role,
+    storefrontKey: managed ? undefined : ownerKey,
     expiresAt: new Date(expires),
   } as const;
 }
 
 function accountSettings(session: Session): AccountSettingsState {
   const preview = session.vendorId === "preview-restaurant";
+  const contact =
+    !session.accountSettings && session.storefrontKey
+      ? vendorContact(digest(session.storefrontKey))
+      : undefined;
+  const [firstName, ...lastNames] = (
+    contact?.name || (preview ? "Amina" : "")
+  ).split(/\s+/);
   const settings: AccountSettingsState = (session.accountSettings ??= {
     values: {
       accountId: preview ? "OB-V0001" : "OB-" + session.vendorId.toUpperCase(),
       profile: {
-        firstName: preview ? "Amina" : "",
-        lastName: "",
-        email: PREVIEW_EMAIL,
-        phone: "",
+        firstName,
+        lastName: lastNames.join(" "),
+        email: contact?.email || session.loginEmail || PREVIEW_EMAIL,
+        phone: contact?.phone || "",
         gender: "",
         taxId: "",
         taxCountry: "Nigeria",
@@ -357,16 +473,39 @@ function accountSettings(session: Session): AccountSettingsState {
 // Mutations derive the account from the live HTTP-only session. The secret is
 // confined to server state; only the settings values cross the RSC boundary.
 export function getVendorSettingsState(token: string | undefined) {
-  const session = current(store.sessions, token);
+  const session = activeVendorSession(token);
   if (!session?.selectedWorkspaceId) return;
   return accountSettings(session);
+}
+
+export function saveVendorProfile(
+  token: string | undefined,
+  profile: VendorSettings["profile"],
+) {
+  const state = listings.inStorefrontTransaction(() => {
+    const session = activeVendorSession(token);
+    if (!session?.selectedWorkspaceId || !session.storefrontKey) return;
+    const owner = digest(session.storefrontKey);
+    if (session.loginEmail)
+      saveManagedContactEmail(session.vendorId, profile.email);
+    recordVerifiedAccount("vendor", owner, {
+      name: [profile.firstName, profile.lastName].filter(Boolean).join(" "),
+      email: session.loginEmail ?? profile.email,
+      phone: profile.phone,
+    });
+    return accountSettings(session);
+  });
+  if (!state) return false;
+  state.values.profile = profile;
+  state.values.profileVersion++;
+  return true;
 }
 
 export function getVendorApplicationReview(
   token: string | undefined,
   workspaceId: string,
 ) {
-  const session = current(store.sessions, token);
+  const session = activeVendorSession(token);
   if (
     !session ||
     session.selectedWorkspaceId !== workspaceId ||
@@ -382,7 +521,7 @@ export function getVendorApplicationReview(
 export function lookupVendorSession(
   token: string | undefined,
 ): VendorIdentity | null {
-  const session = current(store.sessions, token);
+  const session = activeVendorSession(token);
   if (!session) return null;
   const workspace =
     session.workspaces.find(({ id }) => id === session.selectedWorkspaceId) ??
@@ -399,17 +538,11 @@ export function lookupVendorSession(
   return {
     id: session.vendorId,
     displayName: settings.profile.firstName || null,
-    email: PREVIEW_EMAIL,
+    email: session.loginEmail ?? PREVIEW_EMAIL,
     settings: structuredClone(settings),
     businessName: workspace.businessName,
-    authPurpose:
-      session.authPurpose ??
-      (session.isNewBusiness || session.registeredOutlets?.size
-        ? "register"
-        : "sign-in"),
     vendorType: registeredType ?? session.vendorType,
     isNewBusiness: registeredType !== undefined || session.isNewBusiness,
-    requestedRole: session.requestedRole,
     role: workspace.role,
     outletName: workspace.outletName,
     outletOpen:
@@ -438,10 +571,10 @@ export function lookupVendorSession(
         ? teamForOutlet(session, workspace).map((member) => ({ ...member }))
         : [],
     workspaces: session.workspaces.map((item) => ({ ...item })),
-    preferredWorkspaceId:
-      session.workspaces.find(({ role }) => role === session.requestedRole)
-        ?.id ?? null,
-    selectedWorkspaceId: session.selectedWorkspaceId,
+    preferredWorkspaceId: vendorWorkspacePreference(
+      digest(session.storefrontKey!),
+    ).pinned,
+    selectedWorkspaceId: workspace.id,
   };
 }
 
@@ -449,18 +582,37 @@ export function selectVendorWorkspace(
   token: string | undefined,
   workspaceId: string,
 ) {
-  const session = current(store.sessions, token);
-  const workspace = session?.workspaces.find(({ id }) => id === workspaceId);
-  if (!session || !workspace) return null;
-  session.selectedWorkspaceId = workspaceId;
-  return workspace.role;
+  const selection = listings.inStorefrontTransaction(() => {
+    const session = activeVendorSession(token);
+    const workspace = session?.workspaces.find(({ id }) => id === workspaceId);
+    if (!session?.storefrontKey || !workspace) return null;
+    rememberVendorWorkspace(digest(session.storefrontKey), workspace.id);
+    return { session, workspace };
+  });
+  if (!selection) return null;
+  selection.session.selectedWorkspaceId = selection.workspace.id;
+  return selection.workspace.role;
+}
+
+export function setVendorDefaultWorkspace(
+  token: string | undefined,
+  workspaceId: string,
+  pin: boolean,
+) {
+  return listings.inStorefrontTransaction(() => {
+    const session = activeVendorSession(token);
+    if (!session?.storefrontKey || session.selectedWorkspaceId !== workspaceId)
+      return false;
+    rememberVendorWorkspace(digest(session.storefrontKey), workspaceId, pin);
+    return true;
+  });
 }
 
 export function setVendorAvailability(
   token: string | undefined,
   open: boolean,
 ) {
-  const session = current(store.sessions, token);
+  const session = activeVendorSession(token);
   if (!session) return false;
   const workspace = session.workspaces.find(
     ({ id }) => id === session.selectedWorkspaceId,
@@ -502,18 +654,7 @@ function localMenu(session: Session, workspaceId: string) {
 
 function outletSlug(session: Session, workspace: VendorWorkspace) {
   session.storefrontKey ??= randomBytes(32).toString("base64url");
-  const name = (workspace.businessName + "-" + workspace.outletName)
-    .normalize("NFKD")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .slice(0, 55)
-    .replace(/^-+|-+$/g, "");
-  return (
-    "kitchen-" +
-    (name || "outlet") +
-    "-" +
-    digest(session.storefrontKey + "/" + workspace.id).slice(0, 16)
-  );
+  return listings.storefrontSlug(session.storefrontKey, workspace);
 }
 
 function ordersForOutlet(session: Session, workspaceId: string) {
@@ -592,7 +733,7 @@ export function changeVendorMenu(
   workspaceId: string,
   change: MenuChange,
 ): MenuActionResult {
-  const session = current(store.sessions, token);
+  const session = activeVendorSession(token);
   if (!session)
     return { ok: false, error: "Your session expired. Sign in again." };
   const workspace = session.workspaces.find(({ id }) => id === workspaceId);
@@ -700,7 +841,7 @@ function teamForOutlet(session: Session, workspace: VendorWorkspace) {
           session.vendorId === "preview-restaurant"
             ? "Amina"
             : "Workspace manager",
-        email: PREVIEW_EMAIL,
+        email: session.loginEmail ?? PREVIEW_EMAIL,
         role: workspace.role,
         isCurrentUser: true,
         version: 1,
@@ -728,7 +869,7 @@ export function changeVendorTeam(
   workspaceId: string,
   change: TeamMemberChange,
 ): TeamActionResult {
-  const session = current(store.sessions, token);
+  const session = activeVendorSession(token);
   if (!session)
     return { ok: false, error: "Your session expired. Sign in again." };
   const workspace = session.workspaces.find(({ id }) => id === workspaceId);
@@ -809,7 +950,7 @@ export function createVendorOrder(
   requestId: string,
   details: OrderDetails,
 ): { ref: string } | { error: string } {
-  const session = current(store.sessions, token);
+  const session = activeVendorSession(token);
   if (!session)
     return { error: "Your session expired. Sign in again." } as const;
   const workspace = session.workspaces.find(({ id }) => id === workspaceId);
@@ -928,7 +1069,7 @@ export function advanceVendorOrder(
   ref: string,
   expectedStatus: string,
 ) {
-  const session = current(store.sessions, token);
+  const session = activeVendorSession(token);
   if (!session) return { ok: false, reason: "session" } as const;
   const workspace = session.workspaces.find(({ id }) => id === workspaceId);
   if (
@@ -956,7 +1097,7 @@ export function deleteVendorAccount(
   workspaceId: string,
   confirmation: string,
 ): SettingsActionResult {
-  const session = current(store.sessions, token);
+  const session = activeVendorSession(token);
   if (!session)
     return { ok: false, error: "Your session expired. Sign in to continue." };
   if (!workspaceId || workspaceId !== session.selectedWorkspaceId)
@@ -978,7 +1119,10 @@ export function deleteVendorAccount(
   // The session owns this preview account's profile and all workspace records.
   // Demo identity IDs are shared across visitors, so deletion is token-scoped.
   if (session.storefrontKey) {
-    listings.deleteStorefronts(digest(session.storefrontKey));
+    const owner = digest(session.storefrontKey);
+    listings.inStorefrontTransaction(() => {
+      deleteVendorOwner(owner);
+    });
     for (const [id, active] of store.sessions) {
       if (active.storefrontKey === session.storefrontKey)
         store.sessions.delete(id);
@@ -989,7 +1133,8 @@ export function deleteVendorAccount(
 }
 
 export function vendorStorefrontDeviceKey(token: string | undefined) {
-  return current(store.sessions, token)?.storefrontKey;
+  const session = activeVendorSession(token);
+  return session?.loginEmail ? undefined : session?.storefrontKey;
 }
 
 export function revokeVendorSession(token: string | undefined) {
@@ -997,7 +1142,7 @@ export function revokeVendorSession(token: string | undefined) {
 }
 
 function managerOutlet(token: string | undefined) {
-  const session = current(store.sessions, token);
+  const session = activeVendorSession(token);
   const workspace = session?.workspaces.find(
     (w) => w.id === session.selectedWorkspaceId,
   );
@@ -1010,21 +1155,7 @@ function initialStorefront(
   session: Session,
   workspace: VendorWorkspace,
 ): StorefrontSettings {
-  return {
-    slug: outletSlug(session, workspace),
-    version: 0,
-    published: false,
-    story: "",
-    city: "",
-    neighbourhood: "",
-    coverPhoto: null,
-    hours: weekdays.map((day) => ({
-      day,
-      open: "09:00",
-      close: "18:00",
-      closed: false,
-    })),
-  };
+  return listings.draftSettings(outletSlug(session, workspace));
 }
 
 function newStorefrontData(
@@ -1045,7 +1176,7 @@ function newStorefrontData(
 
 // Supply records belong to the same private outlet as its menu and orders.
 export function getVendorSupplyOutlet(token: string | undefined) {
-  const session = current(store.sessions, token);
+  const session = activeVendorSession(token);
   const workspace = session?.workspaces.find(
     (w) => w.id === session.selectedWorkspaceId,
   );
@@ -1139,7 +1270,7 @@ export function changeStorefront(
     return {
       ok: true,
       storefront: settings,
-      recoveryKey: session.storefrontKey!,
+      recoveryKey: session.loginEmail ? undefined : session.storefrontKey,
     } as const;
   });
 }

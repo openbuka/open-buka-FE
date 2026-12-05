@@ -99,10 +99,11 @@ export async function saveStorefrontAction(data: FormData) {
     details,
   );
   if (!result.ok) return result;
-  jar.set(STOREFRONT_OWNER_COOKIE, result.recoveryKey, {
-    ...vendorCookieOptions,
-    maxAge: 31536000,
-  });
+  if (result.recoveryKey)
+    jar.set(STOREFRONT_OWNER_COOKIE, result.recoveryKey, {
+      ...vendorCookieOptions,
+      maxAge: 31536000,
+    });
   for (const path of [
     "/vendor/storefront",
     "/business/" + result.storefront.slug,

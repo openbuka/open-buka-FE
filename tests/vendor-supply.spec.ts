@@ -7,8 +7,9 @@ async function verifyAndOpen(page: Page, workspace: string) {
     .getByRole("textbox", { name: "Verification code" })
     .fill(PREVIEW_CODE);
   await page.getByRole("button", { name: "Verify and continue" }).click();
-  await page.getByRole("radio", { name: new RegExp(workspace) }).check();
-  await page.getByRole("button", { name: "Open dashboard" }).click();
+  await expect(
+    page.getByRole("button", { name: /^Switch workspace,/ }),
+  ).toHaveAccessibleName(new RegExp(workspace));
 }
 
 async function addSupplier(page: Page, name: string, type: string) {

@@ -8,8 +8,7 @@ async function openWuseMenu(page: Page) {
     .getByRole("textbox", { name: "Verification code" })
     .fill(PREVIEW_CODE);
   await page.getByRole("button", { name: "Verify and continue" }).click();
-  await page.getByRole("radio", { name: /Wuse 2/ }).check();
-  await page.getByRole("button", { name: "Open dashboard" }).click();
+  await expect(page).toHaveURL("/vendor/dashboard");
   await page.getByRole("link", { name: "Menu", exact: true }).click();
 }
 
@@ -203,8 +202,7 @@ test("a kitchen workspace opens its own prep list with service permissions", asy
     .getByRole("textbox", { name: "Verification code" })
     .fill(PREVIEW_CODE);
   await page.getByRole("button", { name: "Verify and continue" }).click();
-  await page.getByRole("radio", { name: /Cedar Kitchen/ }).check();
-  await page.getByRole("button", { name: "Open dashboard" }).click();
+  await expect(page).toHaveURL("/vendor/orders");
   const nav = page.getByRole("navigation", { name: "Vendor navigation" });
   await expect(
     nav.getByRole("link", { name: /^(Analytics|Team|Suppliers)$/ }),

@@ -9,8 +9,16 @@ async function openSettings(page: Page, outlet: "Wuse 2" | "Gwarinpa") {
     .getByRole("textbox", { name: "Verification code" })
     .fill(PREVIEW_CODE);
   await page.getByRole("button", { name: "Verify and continue" }).click();
-  await page.getByRole("radio", { name: new RegExp(outlet) }).check();
-  await page.getByRole("button", { name: "Open dashboard" }).click();
+  if (outlet === "Gwarinpa") {
+    await page.getByRole("button", { name: /^Switch workspace,/ }).click();
+    await page
+      .getByRole("dialog", { name: "Switch workspace" })
+      .getByRole("button", { name: /Gwarinpa/ })
+      .click();
+  }
+  await expect(
+    page.getByRole("button", { name: /^Switch workspace,/ }),
+  ).toHaveAccessibleName(new RegExp(outlet));
   await page.getByRole("button", { name: "Account menu" }).click();
   await page.getByRole("link", { name: /Account settings/ }).click();
   await expect(

@@ -7,7 +7,8 @@ export { inVendorTransaction as inStorefrontTransaction } from "./vendor-databas
 import type { VendorWorkspace, VendorType } from "./vendor-auth-types";
 import type { VendorMenuItem } from "./vendor-menu";
 import type { VendorOrder } from "./vendor-orders";
-import type { StorefrontSettings } from "./vendor-storefront";
+import { weekdays, type StorefrontSettings } from "./vendor-storefront";
+import { createHash } from "node:crypto";
 import type { VendorApplicationReview } from "./admin-application-types";
 
 export type StorefrontData = {
@@ -24,9 +25,45 @@ export type OutletInventory = {
   receipts: Map<string, string>;
 };
 
+export function storefrontSlug(ownerKey: string, workspace: VendorWorkspace) {
+  const name = (workspace.businessName + "-" + workspace.outletName)
+    .normalize("NFKD")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .slice(0, 55)
+    .replace(/^-+|-+$/g, "");
+  return (
+    "kitchen-" +
+    (name || "outlet") +
+    "-" +
+    createHash("sha256")
+      .update(ownerKey + "/" + workspace.id)
+      .digest("hex")
+      .slice(0, 16)
+  );
+}
+
+export function draftSettings(slug: string): StorefrontSettings {
+  return {
+    slug,
+    version: 0,
+    published: false,
+    story: "",
+    city: "",
+    neighbourhood: "",
+    coverPhoto: null,
+    hours: weekdays.map((day) => ({
+      day,
+      open: "09:00",
+      close: "18:00",
+      closed: false,
+    })),
+  };
+}
+
 export function storefrontsForOwner(owner: string): StorefrontData[] {
   return db()
-    .prepare("SELECT info FROM storefronts WHERE owner = ?")
+    .prepare("SELECT info FROM storefronts WHERE owner = ? ORDER BY rowid")
     .all(owner)
     .map((row) => JSON.parse(String(row.info)));
 }

@@ -17,6 +17,7 @@ export default async function WorkspaceLayout({
     settings,
     orders,
     workspaces,
+    preferredWorkspaceId,
     selectedWorkspaceId,
   } = vendor;
   return (
@@ -29,6 +30,7 @@ export default async function WorkspaceLayout({
         settings,
         orders,
         workspaces,
+        preferredWorkspaceId,
         selectedWorkspaceId,
       }}
       today={today}

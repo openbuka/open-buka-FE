@@ -1,0 +1,158 @@
+.details {
+  display: grid;
+  gap: 18px;
+  max-width: 850px;
+  min-width: 0;
+  color: var(--ob-ink);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ob-accent);
+}
+
+.back:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.profile,
+.panel {
+  min-width: 0;
+  padding: clamp(18px, 2.2vw, 30px);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px 16px;
+  flex-wrap: wrap;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background: #14223b;
+  color: #ffc29b;
+}
+
+.identity {
+  min-width: 0;
+  flex: 1 1 140px;
+}
+.identity p,
+.panel > p,
+.stores small {
+  color: var(--ob-muted);
+}
+.identity p {
+  font-size: 13px;
+  margin: 0 0 3px;
+}
+.identity h2 {
+  margin: 0;
+  font-size: clamp(21px, 2.2vw, 28px);
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.facts {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  margin: 20px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--ob-border);
+}
+.facts dt {
+  color: var(--ob-muted);
+  font-size: 12px;
+}
+.facts dd {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-weight: 550;
+}
+.profileAction {
+  margin-top: 16px;
+}
+.deleteRow {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ob-border);
+}
+.panel h3 {
+  margin: 0;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+.panel > p {
+  margin: 5px 0 0;
+  font-size: 14px;
+}
+.stores {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+}
+.stores li {
+  border-top: 1px solid var(--ob-border);
+}
+.stores a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+}
+.stores li:last-child a {
+  padding-bottom: 0;
+}
+.stores strong,
+.stores small {
+  display: block;
+}
+.stores strong {
+  font-size: 14px;
+}
+.stores small {
+  font-size: 12px;
+}
+.stores a:hover strong {
+  text-decoration: underline;
+}
+.stores svg {
+  color: var(--ob-accent);
+  flex: none;
+}
+.control {
+  margin-top: 16px;
+}
+.control p {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+.error {
+  color: var(--error);
+}
+.success {
+  color: var(--green);
+}
+.feedback {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--green);
+}

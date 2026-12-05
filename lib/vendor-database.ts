@@ -21,6 +21,53 @@ export function vendorDatabase() {
       UNIQUE(owner, workspace)
     );
     CREATE INDEX IF NOT EXISTS storefront_visibility ON storefronts(published);
+    CREATE TABLE IF NOT EXISTS marketplace_accounts (
+      id TEXT PRIMARY KEY NOT NULL DEFAULT (lower(hex(randomblob(16)))),
+      kind TEXT NOT NULL CHECK(kind IN ('vendor', 'foodie')), subject TEXT NOT NULL,
+      name TEXT NOT NULL DEFAULT '', email TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '',
+      suspended INTEGER NOT NULL DEFAULT 0 CHECK(suspended IN (0, 1)),
+      access_version INTEGER NOT NULL DEFAULT 0,
+      UNIQUE(kind, subject)
+    );
+    CREATE TABLE IF NOT EXISTS managed_vendor_logins (
+      account_id TEXT PRIMARY KEY REFERENCES marketplace_accounts(id) ON DELETE CASCADE,
+      email TEXT NOT NULL COLLATE NOCASE UNIQUE,
+      contact_email TEXT
+    );
+    CREATE TABLE IF NOT EXISTS retired_vendor_owners (
+      owner TEXT PRIMARY KEY
+    );
+    CREATE TABLE IF NOT EXISTS vendor_workspace_preferences (
+      account_id TEXT PRIMARY KEY REFERENCES marketplace_accounts(id) ON DELETE CASCADE,
+      last_workspace TEXT NOT NULL, default_workspace TEXT
+    );
+    CREATE TABLE IF NOT EXISTS foodie_session_access (
+      token_digest TEXT PRIMARY KEY,
+      account_id TEXT NOT NULL REFERENCES marketplace_accounts(id) ON DELETE CASCADE,
+      access_version INTEGER NOT NULL,
+      expires_at INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS foodie_session_expiry ON foodie_session_access(expires_at);
+    CREATE TABLE IF NOT EXISTS retired_foodie_identities (
+      digest TEXT PRIMARY KEY
+    );
+    CREATE TRIGGER IF NOT EXISTS reject_retired_storefront BEFORE INSERT ON storefronts
+    WHEN EXISTS (SELECT 1 FROM retired_vendor_owners WHERE owner = NEW.owner)
+    BEGIN
+      SELECT RAISE(ABORT, 'The vendor account was deleted.');
+    END;
+    CREATE TRIGGER IF NOT EXISTS register_storefront_owner AFTER INSERT ON storefronts
+    WHEN NEW.workspace LIKE '%-main'
+    BEGIN
+      INSERT INTO marketplace_accounts(kind, subject) VALUES ('vendor', NEW.owner)
+        ON CONFLICT(kind, subject) DO NOTHING;
+    END;
+    INSERT INTO marketplace_accounts(kind, subject)
+      SELECT DISTINCT 'vendor', s.owner FROM storefronts s
+      WHERE s.workspace LIKE '%-main' AND NOT EXISTS(
+        SELECT 1 FROM marketplace_accounts a WHERE a.kind = 'vendor' AND a.subject = s.owner
+      )
+      ON CONFLICT(kind, subject) DO NOTHING;
     CREATE TABLE IF NOT EXISTS application_events (
       id INTEGER PRIMARY KEY,
       outlet TEXT NOT NULL REFERENCES storefronts(slug) ON DELETE CASCADE,

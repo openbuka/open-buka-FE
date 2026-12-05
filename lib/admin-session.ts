@@ -13,7 +13,10 @@ export const adminCookieOptions = {
   sameSite: "lax",
 } as const;
 
-export async function getAdminSession(): Promise<{ email: string } | null> {
+export async function getAdminSession(): Promise<{
+  email: string;
+  name: string;
+} | null> {
   const token = (await cookies()).get(ADMIN_SESSION_COOKIE)?.value;
   if (!token) return null;
   await io();

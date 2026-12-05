@@ -17,10 +17,7 @@ async function openSettings(page: Page, account: "new" | "returning") {
     .getByRole("textbox", { name: "Verification code" })
     .fill(PREVIEW_CODE);
   await page.getByRole("button", { name: "Verify and continue" }).click();
-  await page
-    .getByRole("radio", { name: account === "new" ? /Palm Kitchen/ : /Wuse 2/ })
-    .check();
-  await page.getByRole("button", { name: "Open dashboard" }).click();
+  await expect(page).toHaveURL("/vendor/dashboard");
   await page.getByRole("button", { name: "Account menu" }).click();
   await page.getByRole("link", { name: /Account settings/ }).click();
 }

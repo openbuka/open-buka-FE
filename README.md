@@ -47,7 +47,7 @@ The browser suite covers search, URL-persisted filters, empty results, saved-pla
 
 ## Vendor application
 
-New vendors can [sign up](http://localhost:3000/vendor/sign-up) by choosing a business type and role, entering a sample business name and verifying the demo email. [Returning vendors](http://localhost:3000/vendor/sign-in) start with the work email `vendor@example.test` and preview code `246810`. The demo account has management access at Wuse 2 and order desk access at Gwarinpa. Switch outlets from the dashboard header.
+New vendors can [sign up](http://localhost:3000/vendor/sign-up) by choosing a business type and role, entering a sample business name and verifying the demo email. Verification opens the new workspace immediately. [Returning vendors](http://localhost:3000/vendor/sign-in) use the work email `vendor@example.test` and preview code `246810`. Sign-in opens the last workspace used, on the home page for its role. To always open a particular business, switch to it, reopen the workspace switcher in the header and choose **Set as sign-in default**. The demo account starts at Wuse 2 with management access and also has order desk access at Gwarinpa.
 
 In **Menu → Add dish** or **Edit dish**, vendors can upload a JPG, PNG or WebP up to 5 MB. In **Storefront**, a manager can set an outlet’s cover photo, story, state, neighbourhood and weekly hours, then publish its shareable page. Published kitchens and dishes appear in Discover and Food. Patrons can save favourites and place a pay-at-pickup order. Orders enter the outlet’s queue and reserve the requested portions. **Settings → Outlet status** controls whether an outlet accepts orders during its opening hours.
 
@@ -67,7 +67,13 @@ Administrators sign in at [Admin sign in](http://localhost:3000/admin/sign-in) w
 npm run admin:create -- you@example.com
 ```
 
-**Dashboard** shows registration and publication counts alongside open reviews. **Applications** lets an administrator start a review, approve it, or decline it with a reason. The vendor can read the decision and review note in Settings. **Vendors** lists registered outlets and their publication status. **Activity** records who changed a review, when it changed and the note they left. Application decisions track onboarding. Vendors control storefront publication.
+**Dashboard** shows registration and publication counts alongside open reviews. **Applications** lets an administrator start a review, approve it, or decline it with a reason. The vendor can read the decision and review note in Settings. **Activity** records who changed a review, when it changed and the note they left. Application decisions track onboarding. Vendors control storefront publication.
+
+In **Vendors**, choose **View details** to inspect a draft or published outlet, its vendor contact, menu, photos, opening hours and application status. **Manage account** opens the owner’s profile and links to their other registered stores.
+
+In **Users**, select **Add user** to create an administrator, vendor or foodie. Administrators use the password you set. New vendors receive a draft business with a main outlet and sign in at `/vendor/sign-in` using an email code. Foodies request their code at `/sign-in`. Both email flows use the Supabase configuration above. Existing demo vendors continue to use their device-bound preview login.
+
+Open a user to edit their name or email, suspend or restore access, or confirm permanent deletion. Deleting a vendor also removes its outlets, menus, orders, inventory and supplier records. Deleting a foodie blocks access to OpenBuka until an administrator adds the account again. Your own profile and password are available under **Account settings** in the header profile menu.
 
 ## Web application components
 
@@ -103,6 +109,6 @@ The Food page lists individual dishes, including Ravins Place’s publicly pictu
 
 Search and filters run against the catalogue and remain in the URL through reloads and return navigation. Recommendations honour budget, mood, city, availability and the demo distance. Saved places and bag contents survive reloads on the same device. The bag supports multiple kitchens in one city, quantity changes, removal, pickup and estimated per-kitchen delivery charges, and a demo checkout. Closed kitchens and incompatible fulfilment options prevent checkout.
 
-Foodie accounts use the email provider configured above. Published storefronts accept pickup orders. The sample catalogue checkout, online payment processing, geolocation, the support inbox and vendor authentication remain preview flows. Contact and onboarding forms produce local downloads.
+Foodies and admin-created vendors use the email provider configured above. Published storefronts accept pickup orders. The sample catalogue checkout, online payment processing, geolocation, the support inbox and shared demo vendor login remain preview flows. Contact and onboarding forms produce local downloads.
 
 Set `NEXT_PUBLIC_SITE_URL` to the eventual origin for canonical and social URLs. Search indexing is off by default; set `NEXT_PUBLIC_INDEXABLE=true` only when real content and live service policies are ready. No fabricated business/review structured data is emitted.

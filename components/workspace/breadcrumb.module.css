@@ -1,0 +1,41 @@
+.breadcrumb {
+  max-width: 100%;
+  color: var(--vd-muted, var(--ob-muted));
+  font-size: 12px;
+  line-height: 1.5;
+}
+.breadcrumb ol {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.breadcrumb li {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+.breadcrumb li + li::before {
+  content: "";
+  display: inline-block;
+  height: 10px;
+  margin: 0 8px;
+  border-inline-start: 1px solid #a9b2c0;
+  transform: skew(-18deg);
+}
+.breadcrumb :is(button, a) {
+  font-size: inherit;
+  font-weight: 500;
+}
+.breadcrumb a {
+  padding-block: 4px;
+}
+.breadcrumb a:hover {
+  color: #9c3b0a;
+}
+.breadcrumb [aria-current] {
+  color: #30405a;
+}

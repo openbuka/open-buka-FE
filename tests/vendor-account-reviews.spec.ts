@@ -8,8 +8,9 @@ async function openWorkspace(page: Page, outlet: RegExp) {
     .getByRole("textbox", { name: "Verification code" })
     .fill(PREVIEW_CODE);
   await page.getByRole("button", { name: "Verify and continue" }).click();
-  await page.getByRole("radio", { name: outlet }).check();
-  await page.getByRole("button", { name: "Open dashboard" }).click();
+  await expect(
+    page.getByRole("button", { name: /^Switch workspace,/ }),
+  ).toHaveAccessibleName(outlet);
 }
 
 async function openReviews(page: Page) {
